@@ -83,6 +83,23 @@ async function main(): Promise<void> {
     console.error("SIMHOURS_RELAY_KEY is not set. Put the relay key (swrelay.v1....) in .env first.");
     process.exit(1);
   }
+  // The local front door on $PORT (health + describe) — used by the sandbox's
+  // container checks; the live traffic still flows through the relay loop.
+  const port = Number(process.env.PORT ?? 8080);
+  if (Number.isFinite(port) && port > 0) {
+    const srv = (await import("node:http")).createServer((req, res) => {
+      const url = (req.url ?? "/").split("?")[0];
+      if (url === "/health" || url === "/") {
+        const body = describeTool();
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify(body));
+        return;
+      }
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "not found", hint: "traffic arrives over the relay, not HTTP" }));
+    });
+    srv.listen(port, () => ledger({ kind: "http", msg: "front door listening", port }));
+  }
   ledger({ kind: "start", msg: `harness starting`, relayUrl: config.relayUrl, model: config.model });
   await runRelayLoop({ onItem: handleItem });
 }
