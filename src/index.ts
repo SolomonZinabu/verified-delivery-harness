@@ -98,6 +98,7 @@ async function main(): Promise<void> {
       res.writeHead(404, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: "not found", hint: "traffic arrives over the relay, not HTTP" }));
     });
+    srv.on("error", (e) => ledger({ kind: "warn", msg: "http front door unavailable (continuing on relay only)", error: String(e).slice(0, 200) }));
     srv.listen(port, () => ledger({ kind: "http", msg: "front door listening", port }));
   }
   ledger({ kind: "start", msg: `harness starting`, relayUrl: config.relayUrl, model: config.model });

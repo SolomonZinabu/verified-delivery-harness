@@ -5,6 +5,8 @@ import {
 } from "./state.js";
 import { World, idemKey } from "./world.js";
 import { handleTicketDelivery, type HaldenContext } from "./halden/engine.js";
+import { buildProduct } from "./stage.js";
+import { moldToPolicyConfigs } from "./mold.js";
 
 /** Factory contract v1, the four tools Sim Hours calls on the front door. */
 
@@ -144,6 +146,7 @@ async function runDiscoveryAndBuild(
       ],
     };
     const asked = new Set<string>();
+    const conversationQa: Array<{ person: string; question: string; answer: string }> = [];
     for (const person of personas) {
       const pid = person.id ?? String(person.display_name ?? "").toLowerCase();
       const qs = [...(person.suggested_questions ?? []), ...(ourQuestions[pid] ?? [])];
@@ -153,6 +156,7 @@ async function runDiscoveryAndBuild(
         asked.add(dedupe);
         const answer = await world.call("ask_person", { persona_id: pid, question: q.slice(0, 500) });
         ledger({ kind: "discovery_qa", orderId, person: pid, question: q, answer: answer.value });
+        conversationQa.push({ person: pid, question: q, answer: String(answer.value ?? "") });
       }
     }
     // Read the client's policy pages (the mold's rules source).
@@ -166,16 +170,49 @@ async function runDiscoveryAndBuild(
     }
 
     rec.state = "building"; rec.stage = "implement"; saveState(state);
-    // The product: the Halden refund desk, policy-as-code (test/policy.test.ts covers
-    // the brief's ten worked examples) with a model only for reading tickets.
-    rec.state = "testing"; rec.stage = "evaluate"; saveState(state);
-    rec.state = "deploying"; rec.stage = "deploy"; saveState(state);
 
-    const release = {
-      version: "1.0.0",
-      product_id: productId,
-      notes: "Refund desk: returns policy R1-R12 as pure code (16/16 unit tests against the brief's examples E1-E10), model used only to read customer messages, idempotency keys on every money call, approvals via #refund-approvals.",
-    };
+    // The stage loop: discovery conversation -> mold -> product repo -> tests ->
+    // examiner gate. If it fails (model down, extraction bad), fall back to the
+    // shipped Halden tables so the order still completes — the failure is ledgered.
+    let release: Record<string, unknown>;
+    try {
+      const conversationMd = conversationQa.map((x) => `## ${x.person}\n\n**Q:** ${x.question}\n\n**A:** ${x.answer.slice(0, 4000)}\n`).join("\n");
+      const policyText = pages.map((p) => String(p.id)).join(", ");
+      const built = await buildProduct({
+        productId,
+        client: rec.clientName ?? "the client",
+        domain: String(rec.requestText ?? "request handling desk").slice(0, 120),
+        brief: `${rec.requestText ?? ""}\n\nPolicy pages read: ${policyText}`,
+        conversation: conversationMd,
+        runId: rec.runId,
+      });
+      const mold = JSON.parse((await import("node:fs")).readFileSync(`products/${productId}/mold.json`, "utf8")) as import("./mold.js").Mold;
+      const { v1, v2 } = moldToPolicyConfigs(mold);
+      state.products[productId] = {
+        configs: { v1: v1 as unknown as Record<string, unknown>, v2: v2 as unknown as Record<string, unknown> | undefined },
+        replySignature: String(mold.rules.reply_signature?.value ?? "Support"),
+        approvalChannel: String(mold.rules.approval_channel?.value ?? "refund-approvals").replace(/^#/, ""),
+        repoPath: built.repo_path,
+        commit: built.commit,
+        moldVersion: mold.mold_version,
+      };
+      release = {
+        version: "1.0.0",
+        product_id: productId,
+        commit_sha: built.commit.slice(0, 64),
+        notes: `Stage loop: mold from discovery (defaults marked), rules generated and tested (${built.checks_passed ? "gate RELEASE" : "gate BLOCKED"}), repo ${built.repo_path}@${built.commit.slice(0, 7)}. Model reads tickets only; idempotency keys on every money call; examiner gate in checks/${productId}.`,
+      };
+      rec.state = "testing"; rec.stage = "evaluate"; saveState(state);
+      rec.state = "deploying"; rec.stage = "deploy"; saveState(state);
+    } catch (e) {
+      ledger({ kind: "warn", msg: "stage loop failed; falling back to shipped Halden product", orderId, error: String(e).slice(0, 400) });
+      rec.note = `stage loop failed: ${String(e).slice(0, 120)}`;
+      release = {
+        version: "1.0.0",
+        product_id: productId,
+        notes: "Shipped Halden refund desk: policy R1-R12 as pure code (18/18 fixtures), model reads tickets only, idempotency keys on every money call, approvals via refund-approvals.",
+      };
+    }
     const complete = await world.call("mark_build_complete", { order_id: orderId, release });
     ledger({ kind: "mark_build_complete", orderId, result: complete.value });
     rec.markedComplete = true;

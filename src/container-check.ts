@@ -5,7 +5,7 @@ import { config } from "./env.js";
 /** Health + contract check against the CONTAINER-test endpoint
  *  (agent 470a0d4e…, running in Docker with its own relay key). */
 
-const AGENT_ID = "470a0d4e-dc3f-43d3-bc8f-8d9d44eec31d";
+const AGENT_ID = process.argv[2] ?? "470a0d4e-dc3f-43d3-bc8f-8d9d44eec31d";
 
 const transport = new StreamableHTTPClientTransport(new URL(config.authorUrl), {
   requestInit: { headers: { Authorization: `Bearer ${config.authorKey}` } },
@@ -18,7 +18,7 @@ const call = async (name: string, args: Record<string, unknown>) => {
 };
 
 const health = await call("endpoint_check", { endpoint_id: AGENT_ID });
-console.log("HEALTH:", health.slice(0, 400));
+console.log("HEALTH:", health.slice(0, 200));
 
 const contract = await call("endpoint_check_contract", { agent_id: AGENT_ID, idempotency_key: "container-contract-" + Date.now() });
 console.log("\nCONTRACT CHECK:", contract.slice(0, 2500));

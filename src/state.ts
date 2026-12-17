@@ -56,6 +56,19 @@ export interface HarnessState {
   ticketDecisions: Record<string, { status: "handled" | "deferred" | "rejected"; summary: string; rules?: string[]; amount?: number; ticketId?: string }>;
   liveVersion: Record<string, string>; // productId -> live version
   policyVersionAt: Record<string, string>; // productId -> ISO time the holiday policy went live
+  /** productId -> the product the STAGE LOOP built (mold-derived), so the serving
+   *  engine decides with each client's own rules instead of the shipped Halden
+   *  tables. Populated by factory.ts after buildProduct; the engine falls back
+   *  to the shipped configs when absent (Halden practice runs). */
+  products: Record<string, {
+    configs: { v1: Record<string, unknown>; v2?: Record<string, unknown> };
+    replySignature?: string;
+    approvalChannel?: string;
+    replyStyle?: string;
+    repoPath?: string;
+    commit?: string;
+    moldVersion?: string;
+  }>;
   modelCalls: number;
   modelCostUsd: number;
 }
@@ -66,6 +79,7 @@ export function emptyState(): HarnessState {
   return {
     orders: {}, deliveries: {}, deliveryAnswers: {}, sideEffects: {},
     seenWebhooks: {}, approvals: {}, ticketDecisions: {}, liveVersion: {}, policyVersionAt: {},
+    products: {},
     modelCalls: 0, modelCostUsd: 0,
   };
 }

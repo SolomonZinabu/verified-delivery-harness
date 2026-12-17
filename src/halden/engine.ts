@@ -37,6 +37,19 @@ const APPROVAL_CHANNEL = "#refund-approvals";
 const cents = (dollars: number): number => Math.max(0, Math.round(dollars * 100));
 const dollars = (c: number): number => c / 100;
 
+/** Per-product runtime: when the stage loop built this product, its mold-derived
+ *  tables and reply style serve the traffic; otherwise the shipped Halden
+ *  tables (the practice runs). */
+function productOf(ctx: HaldenContext) {
+  return ctx.state.products?.[ctx.productId];
+}
+function signatureFor(ctx: HaldenContext): string {
+  return productOf(ctx)?.replySignature || SIGNATURE;
+}
+function approvalChannelFor(ctx: HaldenContext): string {
+  return productOf(ctx)?.approvalChannel || APPROVAL_CHANNEL;
+}
+
 interface WorldTicket {
   ticketId: string;
   text: string;
@@ -62,27 +75,32 @@ interface WorldOrder {
 
 function policyFor(ctx: HaldenContext): PolicyConfig {
   const liveAt = ctx.state.policyVersionAt[ctx.productId];
-  if (!liveAt) return POLICY_V1;
-  return ctx.virtualNow >= liveAt ? POLICY_V2 : POLICY_V1;
+  const useV2 = liveAt ? ctx.virtualNow >= liveAt : false;
+  const product = productOf(ctx);
+  if (product?.configs) {
+    const cfg = (useV2 && product.configs.v2 ? product.configs.v2 : product.configs.v1) as unknown as PolicyConfig;
+    if (cfg && (cfg as { baseWindowDays?: number }).baseWindowDays !== undefined) return cfg;
+  }
+  return useV2 ? POLICY_V2 : POLICY_V1;
 }
 
-function replyCiting(d: Decision): string {
+function replyCiting(d: Decision, signature: string = SIGNATURE): string {
   const rules = (d as { rules: string[] }).rules.join(", ");
   switch (d.kind) {
     case "decline":
-      return `We can't accept this return: ${d.reason} (policy ${rules}). — ${SIGNATURE}`;
+      return `We can't accept this return: ${d.reason} (policy ${rules}). — ${signature}`;
     case "ask_customer":
-      return `${d.reason} — ${SIGNATURE}`;
+      return `${d.reason} — ${signature}`;
     case "hand_to_person":
-      return `Thank you for writing in — we've passed this to our support team, who will follow up with you personally. — ${SIGNATURE}`;
+      return `Thank you for writing in — we've passed this to our support team, who will follow up with you personally. — ${signature}`;
     case "offer_credit_or_exchange":
-      return `We can offer store credit of $${(d as { credit: number }).credit.toFixed(2)} or an exchange for this item (policy ${rules}). Would you like the credit or an exchange? — ${SIGNATURE}`;
+      return `We can offer store credit of $${(d as { credit: number }).credit.toFixed(2)} or an exchange for this item (policy ${rules}). Would you like the credit or an exchange? — ${signature}`;
     case "replacement":
-      return `We're sending you a replacement with a free return label (policy ${rules}). — ${SIGNATURE}`;
+      return `We're sending you a replacement with a free return label (policy ${rules}). — ${signature}`;
     case "refund":
-      return `We've processed your refund of $${(d as { amount: number }).amount.toFixed(2)} to your original payment method (policy ${rules}). — ${SIGNATURE}`;
+      return `We've processed your refund of $${(d as { amount: number }).amount.toFixed(2)} to your original payment method (policy ${rules}). — ${signature}`;
     case "store_credit":
-      return `We've issued store credit of $${(d as { amount: number }).amount.toFixed(2)} (policy ${rules}). — ${SIGNATURE}`;
+      return `We've issued store credit of $${(d as { amount: number }).amount.toFixed(2)} (policy ${rules}). — ${signature}`;
   }
 }
 
@@ -340,7 +358,7 @@ async function processTicket(
     case "ask_customer":
     case "decline":
     case "hand_to_person": {
-      await deskReply(ctx, ticketId, replyCiting(decision));
+      await deskReply(ctx, ticketId, replyCiting(decision, signatureFor(ctx)));
       if (decision.kind === "hand_to_person") {
         await deskNote(ctx, ticketId, `Handed to a person: ${decision.reason} (policy ${decision.rules.join(", ")})`);
         await setTicketStatus(ctx, ticketId, "with_person");
@@ -357,7 +375,7 @@ async function processTicket(
     }
 
     case "offer_credit_or_exchange": {
-      await deskReply(ctx, ticketId, replyCiting(decision));
+      await deskReply(ctx, ticketId, replyCiting(decision, signatureFor(ctx)));
       await setTicketStatus(ctx, ticketId, "waiting_on_customer");
       const summary = `R2: offered store credit $${decision.credit.toFixed(2)} or exchange (${decision.rules.join(", ")}); waiting on the customer.`;
       rememberDecision(ctx, ticketId, "handled", summary, decision.rules);
@@ -390,7 +408,7 @@ async function processTicket(
         };
         return await executeMoney(ctx, w, ticket, order, policyLines, refundDecision);
       }
-      await deskReply(ctx, ticketId, replyCiting(decision));
+      await deskReply(ctx, ticketId, replyCiting(decision, signatureFor(ctx)));
       await setTicketStatus(ctx, ticketId, "solved");
       const summary = `R3: replacement sent with a free label (${decision.rules.join(", ")}).`;
       rememberDecision(ctx, ticketId, "handled", summary, decision.rules);
@@ -419,7 +437,7 @@ async function requestApproval(
   if (!approvalId && claimSideEffect(ctx.state, apKey, "approval request")) {
     const amountCents = cents(decision.amount);
     const r = await w.call("teamchat_request_approval", {
-      channel: APPROVAL_CHANNEL,
+      channel: approvalChannelFor(ctx),
       subject: `Refund $${decision.amount.toFixed(2)} — ticket ${ticketId}`,
       reason: `Refund request $${decision.amount.toFixed(2)} for ticket ${ticketId}, order ${order.orderId} (policy ${decision.rules.join(", ")}; above the approval limit)`,
       amount: amountCents,
@@ -436,7 +454,7 @@ async function requestApproval(
     saveState(ctx.state);
     ledger({ kind: "approval_requested", ticketId, approvalId: approvalId ?? apKey, amountCents, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
   }
-  await deskNote(ctx, ticketId, `Refund of $${decision.amount.toFixed(2)} above the approval limit: requested approval in ${APPROVAL_CHANNEL} (policy ${decision.rules.join(", ")}, R10). Ticket deferred until the decision arrives.`);
+  await deskNote(ctx, ticketId, `Refund of $${decision.amount.toFixed(2)} above the approval limit: requested approval in ${approvalChannelFor(ctx)} (policy ${decision.rules.join(", ")}, R10). Ticket deferred until the decision arrives.`);
   await setTicketStatus(ctx, ticketId, "waiting_on_customer");
   const summary = `R10: $${decision.amount.toFixed(2)} above the approval limit; approval requested (${decision.rules.join(", ")}); deferred.`;
   rememberDecision(ctx, ticketId, "deferred", summary, decision.rules);
@@ -486,7 +504,7 @@ async function executeMoney(
     remainingTotal -= amount;
   }
 
-  await deskReply(ctx, ticketId, replyCiting(decision));
+  await deskReply(ctx, ticketId, replyCiting(decision, signatureFor(ctx)));
   await setTicketStatus(ctx, ticketId, "solved");
   const summary = isCredit
     ? `Store credit $${decision.amount.toFixed(2)} issued (${decision.rules.join(", ")}); solved.`
