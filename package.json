@@ -1,0 +1,23 @@
+{
+  "name": "verified-delivery-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TRP2 Week 2: a delivery harness that takes a client's request from conversation to a running, checked app. Front door speaks Factory contract v1 to Sim Hours over the relay transport.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx test/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}
