@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-17T14:14:45.265Z",
+  "source": "data/ledger.jsonl + data/state.json",
+  "model": {
+    "calls": 61,
+    "total_cost_usd": 0.004925,
+    "total_prompt_tokens": 16542,
+    "total_completion_tokens": 5885,
+    "mean_latency_ms": 1757,
+    "cost_per_delivery_usd": 0.000051
+  },
+  "deliveries": {
+    "runs": 3,
+    "delivered": 97,
+    "answered": 97,
+    "mean_latency_ms": 3667
+  }
+}

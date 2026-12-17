@@ -16,7 +16,8 @@ const call = async (name: string, args: Record<string, unknown>) => {
 
 const mine = JSON.parse((await call("my_endpoints", {})) || "{}");
 const agents = (mine.agents || mine.endpoints || mine.data || []) as Array<Record<string, unknown>>;
-console.log("ENDPOINTS:", JSON.stringify(agents.map(a => ({ id: a.agent_id ?? a.id, name: a.name, status: a.status, transport: a.transport, contract: a.contract_id ?? (a.contract && a.contract.id), health: a.last_health_check ?? a.health })), null, 1));
+const asRec = (x: unknown) => x as Record<string, unknown>;
+console.log("ENDPOINTS:", JSON.stringify(agents.map(a => ({ id: a.agent_id ?? a.id, name: a.name, status: a.status, transport: a.transport, contract: a.contract_id ?? (a.contract ? (asRec(a.contract).id as string) : null), health: a.last_health_check ?? a.health })), null, 1));
 
 const first = agents[0];
 const agentId = String(first?.agent_id ?? first?.id ?? "");

@@ -24,6 +24,13 @@ export const config = {
   authorUrl: env("SIMHOURS_AUTHOR_URL", "https://simhours.10academy.org/api/mcp/author"),
   authorKey: env("SIMHOURS_AUTHOR_KEY"), // swanpat....; reaches our own agents/endpoints only
   openrouterKey: env("OPENROUTER_API_KEY"),
+  // Sandbox model service (Final 2): Sim Hours supplies the address + key + budget.
+  modelOpenaiBase: env("SIMHOURS_MODEL_OPENAI_BASE_URL"),
+  modelAnthropicBase: env("SIMHOURS_MODEL_ANTHROPIC_BASE_URL"),
+  modelApiKey: env("SIMHOURS_MODEL_API_KEY"),
+  modelBudgetUsd: Number(env("SIMHOURS_BUDGET_USD", "0")) || 0, // 0 = no cap (local dev)
+  modelPriceIn: Number(env("SIMHOURS_MODEL_PRICE_IN", "0.12")) || 0.12, // $ per 1M prompt tokens (estimate)
+  modelPriceOut: Number(env("SIMHOURS_MODEL_PRICE_OUT", "0.5")) || 0.5,  // $ per 1M completion tokens (estimate)
   model: env("ROUTED_MODEL", "qwen/qwen3-30b-a3b"),
   dataDir: env("HARNESS_DATA_DIR", resolve(process.cwd(), "data")),
   harnessName: env("HARNESS_NAME", "verified-delivery-harness"),

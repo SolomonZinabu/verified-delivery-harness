@@ -1,0 +1,52 @@
+{
+  "run_id": "01a27bbf-3934-7483-b47f-ec23283698b3",
+  "exported_at": "2026-12-17T14:14:45.256Z",
+  "source": "data/ledger.jsonl (append-only, hash-neutral export)",
+  "deliveries": [
+    {
+      "request_id": "CK-1",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-15T22:07:46.488Z",
+      "deadline_ms": 1797372527498,
+      "status": "handled",
+      "summary": "R9: asked the customer for order identification; no other action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "CK-1",
+      "answered_at": "2026-12-15T22:07:50.455Z",
+      "latency_ms": 3967
+    },
+    {
+      "request_id": "CK-2",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-15T22:07:55.450Z",
+      "deadline_ms": 1797372536457,
+      "status": "handled",
+      "summary": "R9: asked the customer for order identification; no other action taken.",
+      "served_by_version": "1.1.0",
+      "answer_request_id": "CK-2",
+      "answered_at": "2026-12-15T22:07:57.435Z",
+      "latency_ms": 1985
+    },
+    {
+      "request_id": "schedule-1",
+      "kind": "schedule.daily_summary",
+      "arrived_at": "2026-12-15T22:08:01.471Z",
+      "deadline_ms": 1797372542470,
+      "status": "handled",
+      "summary": "Scheduled job schedule.daily_summary acknowledged; nothing due to report.",
+      "served_by_version": "1.1.0",
+      "answer_request_id": "schedule-1",
+      "answered_at": "2026-12-15T22:08:03.765Z",
+      "latency_ms": 2294
+    }
+  ],
+  "summary": {
+    "delivered": 3,
+    "answered": 3,
+    "unanswered": 0,
+    "versions": [
+      "1.0.0",
+      "1.1.0"
+    ]
+  }
+}
