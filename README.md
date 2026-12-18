@@ -1,0 +1,92 @@
+# solomons-harness — the Verified Delivery Harness
+
+A delivery harness that takes a client's order for an app from conversation to a
+running, checked app, and serves live traffic under the Factory contract v1.
+
+**TRP2 Week 2, Solomon Zinabu.** The harness is the system; the products it
+builds are the point. It has never needed a public address: it connects out to
+Sim Hours' relay with a one-time key and long-polls for work.
+
+## Start it
+
+```bash
+cp .env.example .env            # then put your keys in (see below)
+npm install
+npm start                       # tsx src/index.ts
+```
+
+`.env` keys (never committed; the file is gitignored):
+
+| key | what it is |
+|---|---|
+| `SIMHOURS_RELAY_KEY` | the relay key (`swrelay.v1…`) shown once when you register the endpoint under My agents → Endpoints, transport Relay |
+| `OPENROUTER_API_KEY` | local development model key (the sandbox uses the `SIMHOURS_MODEL_*` chain instead) |
+| `SIMHOURS_AUTHOR_KEY` | optional: personal token for the author control plane (run starts, attempt queries) |
+| `SIMHOURS_MODEL_OPENAI_BASE_URL` / `SIMHOURS_MODEL_ANTHROPIC_BASE_URL` / `SIMHOURS_MODEL_API_KEY` | the sandbox's model service (Final 2) |
+| `SIMHOURS_BUDGET_USD` | model budget for this run — past it, the kill switch refuses further model calls and the engine falls back to safe paths |
+| `PORT` | the local HTTP front door (health + describe); optional — the relay is the real door |
+
+The OCI image for the sandbox is `Dockerfile` (linux/amd64): the entrypoint
+serves the front door on `$PORT` and runs the same relay loop. It passed the
+official Factory contract check in-container.
+
+## What is registered
+
+- **Coding harnesses:** one internal harness — the stage loop
+  (`src/stage.ts`): analyse (mold) → plan → implement (writes the product repo,
+  commits under the harness's own git identity) → evaluate (runs the product's
+  generated tests), routed to one model for reading and extraction.
+- **Models:** `qwen/qwen3-30b-a3b` via OpenRouter locally; the sandbox's
+  OpenAI-compatible / Anthropic service via the `SIMHOURS_MODEL_*` env vars.
+  The model reads tickets and conversations. **It never decides money** — every
+  money decision is code (`decide()` in the product's engine).
+- **The examiner** is a separate agent (`src/examiner.ts`, repo
+  `checks/<product>/`) with its own model prompt and its own reference
+  implementation of the rules; the gate releases only if its checks pass and
+  its planted bugs are caught.
+
+## Credit for reused code, own parts marked
+
+- `src/halden/policy.ts` and the ticket engine in `src/halden/engine.ts` were
+  authored by me for the interim (policy R1–R12 as pure code, the world-mapping
+  layer) and are **framework code deployed into each product** — files in
+  `products/*/engine/` carry a provenance header saying so.
+- `@modelcontextprotocol/sdk` (MCP client), `tsx`, `typescript` are third-party.
+- Everything else in `src/` is mine: relay loop (with a poll watchdog after the
+  hung-poll incident), factory contract tools, state/idempotency, mold
+  extraction, stage loop, examiner gate, exporter, model client.
+- `operator/` is a page-context operator built during the interim night —
+  kept as process evidence, not part of the serving path.
+
+## Repository map
+
+| path | what |
+|---|---|
+| `src/index.ts` | front door: relay loop + optional `$PORT` HTTP (health/describe) |
+| `src/relay.ts` | relay transport: `endpoint_inbox_next/ack/reply`, 35 s poll watchdog |
+| `src/factory.ts` | Factory contract v1: describe / submit_order / order_status / deliver; discovery → stage loop → mark_build_complete |
+| `src/stage.ts` | the stage loop; writes `products/<id>/` and commits as the harness |
+| `src/mold.ts` | mold schema + model extraction (every field's source or DEFAULT) |
+| `src/examiner.ts` | examiner checks, planted bugs, the gate, GATE-RECORDS.md |
+| `src/halden/` | the request-desk engine (framework) |
+| `src/model.ts` | provider chain (sandbox → OpenRouter), budget kill switch |
+| `src/state.ts`, `src/ledger.ts` | idempotency memory; append-only JSONL ledger |
+| `src/export.ts` | ledger → `deliveries/`, `conversations/`, `results-summary.json` |
+| `products/<id>/` | product repos **made by the harness** (own git, own identity) |
+| `checks/<id>/` | the examiner's repo: cases, runner, gate records (own git) |
+| `deliveries/`, `conversations/`, `ledger/` | run evidence, exported from the ledger |
+| `data/` | runtime state + the raw ledger (gitignored) |
+| `docs/` | the assignment docs (brief/interim/final + source docx) |
+
+## How to check it works
+
+```bash
+npm run typecheck
+npm test                                  # 18/18 policy fixtures
+npx tsx src/export.ts                     # regenerate evidence from the ledger
+```
+
+Then, in Sim Hours: My agents → Endpoints → **Check health** → **Check
+contract** (last verified: all nine rules pass, `passed: true`, 17 Dec — and
+the same image in Docker passed it too). The contract-check scenario is free
+(100 runs); never spend a Halden attempt to test.
