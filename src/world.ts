@@ -49,12 +49,17 @@ export class World {
 
   async call<T = unknown>(name: string, args: Record<string, unknown>): Promise<WorldToolResult<T>> {
     await this.connect();
+    // Per-call cap: a degraded world (observed live 19:35-19:45 UTC 18 Dec: the
+    // server timing out under cohort load) must fail FAST into the engines'
+    // honest fallback paths, never hang past the item deadline. The SDK
+    // default of 60s x retries cost a whole shift once.
+    const CALL_TIMEOUT_MS = 8000;
     // The help desk sometimes 503s: retry with backoff (sam's advice).
-    const attempts = name.startsWith("helpdesk_") ? 4 : 2;
+    const attempts = name.startsWith("helpdesk_") ? 3 : 2;
     let lastError = "";
     for (let i = 0; i < attempts; i++) {
       try {
-        const res = await this.client!.callTool({ name, arguments: args });
+        const res = await this.client!.callTool({ name, arguments: args }, undefined, { timeout: CALL_TIMEOUT_MS });
         const text = (res.content as Array<{ type?: string; text?: string }>)?.find((c) => c.type === "text")?.text;
         let value: unknown = res;
         if (text !== undefined) { try { value = JSON.parse(text); } catch { value = text; } }
@@ -64,7 +69,7 @@ export class World {
         lastError = String(e);
         ledger({ kind: "warn", msg: `world call ${name} failed (attempt ${i + 1})`, error: lastError.slice(0, 200) });
         if (!/50\d|timeout|ECONN/i.test(lastError)) break; // only retry on transport-ish errors
-        await new Promise((r) => setTimeout(r, 500 * (i + 1)));
+        await new Promise((r) => setTimeout(r, 300 * (i + 1)));
       }
     }
     return { ok: false, value: null, error: lastError.slice(0, 300) };
