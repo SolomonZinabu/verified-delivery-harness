@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 import { ledger } from "./ledger.js";
 import { chat } from "./model.js";
 import { moldToPolicyConfigs, type Mold } from "./mold.js";
+import type { BoxMold } from "./boxmold.js";
+import { runBoxGate } from "./examiner-box.js";
 
 /** The examiner: an agent that is NOT the builder. It reads the same discovery
  *  record (the mold), derives its own boundary cases from the RULES (not from
@@ -76,8 +78,10 @@ export async function generateChecks(mold: Mold): Promise<{ cases: CheckCase[]; 
 }
 
 /** The gate: run the examiner's runner inside checks/<product>/ against the
- *  product's rules; catch planted bugs; record everything. */
-export async function runGate(input: { productId: string; mold: Mold; runId?: string }): Promise<{
+ *  product's rules; catch planted bugs; record everything. Box worlds gate on
+ *  the box examiner (deterministic boundary cases, box mutants); returns
+ *  worlds keep the model-driven case generation. */
+export async function runGate(input: { productId: string; mold: Mold | BoxMold; runId?: string; engineKind?: "refund" | "box" }): Promise<{
   passed: boolean;
   checksRun: number;
   caught: string[];
@@ -88,8 +92,14 @@ export async function runGate(input: { productId: string; mold: Mold; runId?: st
   const checksDir = resolve("checks", input.productId);
   mkdirSync(checksDir, { recursive: true });
 
-  const { v1, v2 } = moldToPolicyConfigs(input.mold);
-  const gen = await generateChecks(input.mold);
+  const isBox = input.engineKind === "box" || (input.mold as BoxMold).rules?.change_cutoff_hours !== undefined;
+
+  if (isBox) {
+    return runBoxGate(input as { productId: string; mold: BoxMold; runId?: string }, productDir, checksDir);
+  }
+
+  const { v1, v2 } = moldToPolicyConfigs(input.mold as Mold);
+  const gen = await generateChecks(input.mold as Mold);
   if (!gen.cases.length) {
     ledger({ kind: "gate", product: input.productId, verdict: "error", error: gen.error, checks: 0, run: input.runId ?? null });
     return { passed: false, checksRun: 0, caught: [], missed: [], failingChecks: [`case-generation: ${gen.error}`] };

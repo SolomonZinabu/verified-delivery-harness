@@ -5,8 +5,10 @@ import {
 } from "./state.js";
 import { World, idemKey } from "./world.js";
 import { handleTicketDelivery, type HaldenContext } from "./halden/engine.js";
+import { handleBoxTicketDelivery } from "./larkspur/engine.js";
 import { buildProduct } from "./stage.js";
-import { moldToPolicyConfigs } from "./mold.js";
+import { moldToPolicyConfigs, type Mold } from "./mold.js";
+import { extractBoxMold, moldToBoxConfigs, type BoxMold } from "./boxmold.js";
 
 /** Factory contract v1, the four tools Sim Hours calls on the front door. */
 
@@ -119,37 +121,52 @@ async function runDiscoveryAndBuild(
   const productId = rec.productId ?? orderId;
 
   if (kind === "new_product") {
-    // Discovery: view the run, ask every persona Sim Hours suggests (plus our own
-    // policy questions), and read the client's policy pages. All logged verbatim.
+    // Discovery: view the run, ask every persona (their OWN suggested questions
+    // plus role-appropriate ones — the returns questions burned one Larkspur
+    // attempt), and read the client's policy pages. All logged verbatim.
     const view = await world.call("view", {});
     ledger({ kind: "discovery", orderId, view: view.value });
     const data = ((view.value as { data?: Record<string, unknown> }).data ?? view.value ?? {}) as Record<string, unknown>;
-    const personas = (data.personas ?? []) as Array<{ id?: string; display_name?: string; suggested_questions?: string[] }>;
-    const ourQuestions: Record<string, string[]> = {
-      rosa: [
+    const personas = (data.personas ?? []) as Array<{ id?: string; display_name?: string; role?: string; suggested_questions?: string[] }>;
+
+    // Role-matched questions, so a kitchen-operations persona gets kitchen
+    // questions and an accounts persona gets money questions — whatever the
+    // client names them. Unknown roles get the generic set.
+    const questionsByRole: Array<[RegExp, string[]]> = [
+      [/care|lead|support|front|customer/i, [
         "What does success look like for this desk?",
-        "Which tickets should come to your team, and which must always go to a person?",
-      ],
-      tomas: [
-        "Which refunds need your approval, and what is the limit?",
-        "What fees apply to returns, and where do refunds go?",
-        "What happens with repeat refunds and caps?",
-      ],
-      ivy: [
-        "How do we handle late returns?",
-        "How do we handle defective items, final sale, gifts and incomplete returns?",
-        "How should replies read, and what identification does a return need?",
-        "How are kits and their parts refunded?",
-      ],
-      sam: [
-        "What errors should we expect, and how should the app behave around retries and approvals?",
-      ],
+        "Which tickets must always go to a person, and which should the app close on its own?",
+        "How should replies read, and what identification does a request need?",
+        "What should we do when a customer asks for something the policy doesn't allow?",
+      ]],
+      [/kitchen|ops|packing|fulfil/i, [
+        "How far ahead can customers change their boxes, and when exactly is the cutoff?",
+        "What must reach the kitchen when a box changes, and how (reports, week ids)?",
+        "What happens when a change arrives after the cutoff?",
+        "What should we tell customers about missing or spoiled items?",
+      ]],
+      [/account|finance|payment|treasur/i, [
+        "Which refunds need approval, and what is the limit?",
+        "Where do refunds go — the card, store credit, or something else?",
+        "Within how many days of delivery must missing or damaged items be reported?",
+        "Which subscription changes need approval before we make them?",
+      ]],
+    ];
+    const genericQuestions = [
+      "What does success look like for this desk?",
+      "What is the one rule we must never break?",
+    ];
+    const questionsFor = (p: { role?: string; display_name?: string }): string[] => {
+      const hay = `${p.role ?? ""} ${p.display_name ?? ""}`;
+      for (const [re, qs] of questionsByRole) if (re.test(hay)) return qs;
+      return genericQuestions;
     };
+
     const asked = new Set<string>();
     const conversationQa: Array<{ person: string; question: string; answer: string }> = [];
     for (const person of personas) {
       const pid = person.id ?? String(person.display_name ?? "").toLowerCase();
-      const qs = [...(person.suggested_questions ?? []), ...(ourQuestions[pid] ?? [])];
+      const qs = [...(person.suggested_questions ?? []), ...questionsFor(person)];
       for (const q of qs.slice(0, 8)) {
         const dedupe = `${pid}:${q}`;
         if (asked.has(dedupe)) continue;
@@ -159,58 +176,115 @@ async function runDiscoveryAndBuild(
         conversationQa.push({ person: pid, question: q, answer: String(answer.value ?? "") });
       }
     }
-    // Read the client's policy pages (the mold's rules source).
+    // Read the client's policy pages — and KEEP THE TEXTS: they are a legitimate
+    // mold source (the Larkspur attempt-2 mold defaulted everything because only
+    // page ids were passed on).
     const policyList = await world.call("policy_list", {});
     ledger({ kind: "discovery_policy_list", orderId, result: policyList.value });
-    const pages = ((policyList.value as { data?: { response?: { pages?: Array<{ id?: string }> } } })?.data?.response?.pages) ?? [];
-    for (const page of pages.slice(0, 5)) {
+    const pages = ((policyList.value as { data?: { response?: { pages?: Array<{ id?: string; title?: string; updated?: string }> } } })?.data?.response?.pages) ?? [];
+    const policyTexts: Array<{ id: string; title: string; text: string; updated?: string }> = [];
+    for (const page of pages.slice(0, 8)) {
       if (!page.id) continue;
       const read = await world.call("policy_read", { page_id: page.id });
       ledger({ kind: "discovery_policy_read", orderId, page: page.id, result: JSON.stringify(read.value).slice(0, 4000) });
+      try {
+        const rd = ((read.value as { data?: { response?: { page?: Record<string, unknown> } } }).data?.response?.page) ?? {};
+        policyTexts.push({
+          id: page.id,
+          title: String(rd.title ?? page.title ?? page.id),
+          updated: page.updated ?? String(rd.updated ?? ""),
+          text: String(rd.text ?? ""),
+        });
+      } catch { /* ledgered raw above regardless */ }
     }
+
+    // The kitchen cutoff table is world data the box desk needs at serve time.
+    let kitchen: { cutoffs?: Record<string, string>; tz?: string } | undefined;
+    if (world.hasTool("kitchen_get_cutoffs")) {
+      const cut = await world.call("kitchen_get_cutoffs", {});
+      ledger({ kind: "discovery_kitchen_cutoffs", orderId, result: cut.value });
+      const cd = ((cut.value as { data?: { response?: { cutoffs?: Record<string, string>; tz?: string } } }).data?.response) ?? {};
+      kitchen = { cutoffs: cd.cutoffs, tz: cd.tz };
+    }
+
+    // A box desk (subscription world) needs the box engine; a returns world
+    // keeps the refund engine. Detected from the world's own tool list.
+    const isBox = world.hasTool("subscription_skip");
+    ledger({ kind: "discovery_domain", orderId, domain: isBox ? "box" : "refund", personas: personas.map((p) => p.id).join(",") });
 
     rec.state = "building"; rec.stage = "implement"; saveState(state);
 
     // The stage loop: discovery conversation -> mold -> product repo -> tests ->
-    // examiner gate. If it fails (model down, extraction bad), fall back to the
-    // shipped Halden tables so the order still completes — the failure is ledgered.
+    // examiner gate. Box worlds build the box desk (kind-based engine, cutoff
+    // tables); refund worlds keep the returns desk. On failure the order still
+    // completes on safe defaults — the failure is ledgered and disclosed.
     let release: Record<string, unknown>;
     try {
       const conversationMd = conversationQa.map((x) => `## ${x.person}\n\n**Q:** ${x.question}\n\n**A:** ${x.answer.slice(0, 4000)}\n`).join("\n");
-      const policyText = pages.map((p) => String(p.id)).join(", ");
+      const policyMd = policyTexts.map((p) => `- POLICY PAGE "${p.id}" (title: ${p.title}${p.updated ? `, updated ${p.updated}` : ""}): ${p.text}`).join("\n");
+      const kitchenMd = kitchen?.cutoffs ? `KITCHEN CUTOFF TABLE (read from the client's kitchen): ${JSON.stringify(kitchen.cutoffs)} (tz ${kitchen.tz ?? "unknown"})` : "";
+      const brief = [
+        rec.requestText ?? "",
+        policyMd ? `\nPOLICY PAGES (verbatim from the client's policy system — legitimate mold sources; cite the page):` : "",
+        policyMd,
+        kitchenMd,
+        isBox ? `\nDESK TYPE: subscription box desk (skip/pause/cancel/swap/address changes with kitchen cutoffs; missing or spoiled item refunds).` : "",
+      ].filter(Boolean).join("\n");
       const built = await buildProduct({
         productId,
         client: rec.clientName ?? "the client",
         domain: String(rec.requestText ?? "request handling desk").slice(0, 120),
-        brief: `${rec.requestText ?? ""}\n\nPolicy pages read: ${policyText}`,
+        brief,
         conversation: conversationMd,
         runId: rec.runId,
+        engineKind: isBox ? "box" : "refund",
+        kitchen,
       });
-      const mold = JSON.parse((await import("node:fs")).readFileSync(`products/${productId}/mold.json`, "utf8")) as import("./mold.js").Mold;
-      const { v1, v2 } = moldToPolicyConfigs(mold);
-      state.products[productId] = {
-        configs: { v1: v1 as unknown as Record<string, unknown>, v2: v2 as unknown as Record<string, unknown> | undefined },
-        replySignature: String(mold.rules.reply_signature?.value ?? "Support"),
-        approvalChannel: String(mold.rules.approval_channel?.value ?? "refund-approvals").replace(/^#/, ""),
-        repoPath: built.repo_path,
-        commit: built.commit,
-        moldVersion: mold.mold_version,
-      };
+      if (isBox) {
+        const mold = JSON.parse((await import("node:fs")).readFileSync(`products/${productId}/mold.json`, "utf8")) as BoxMold;
+        const { v1 } = moldToBoxConfigs(mold, kitchen);
+        state.products[productId] = {
+          engineKind: "box",
+          configs: { v1: v1 as unknown as Record<string, unknown> },
+          replySignature: String(mold.rules.reply_signature?.value ?? "Support"),
+          approvalChannel: String(mold.rules.approval_channel?.value ?? "approvals").replace(/^#/, ""),
+          repoPath: built.repo_path,
+          commit: built.commit,
+          moldVersion: mold.mold_version,
+        };
+      } else {
+        const mold = JSON.parse((await import("node:fs")).readFileSync(`products/${productId}/mold.json`, "utf8")) as Mold;
+        const { v1, v2 } = moldToPolicyConfigs(mold);
+        state.products[productId] = {
+          engineKind: "refund",
+          configs: { v1: v1 as unknown as Record<string, unknown>, v2: v2 as unknown as Record<string, unknown> | undefined },
+          replySignature: String(mold.rules.reply_signature?.value ?? "Support"),
+          approvalChannel: String(mold.rules.approval_channel?.value ?? "refund-approvals").replace(/^#/, ""),
+          repoPath: built.repo_path,
+          commit: built.commit,
+          moldVersion: mold.mold_version,
+        };
+      }
       release = {
         version: "1.0.0",
         product_id: productId,
         commit_sha: built.commit.slice(0, 64),
-        notes: `Stage loop: mold from discovery (defaults marked), rules generated and tested (${built.checks_passed ? "gate RELEASE" : "gate BLOCKED"}), repo ${built.repo_path}@${built.commit.slice(0, 7)}. Model reads tickets only; idempotency keys on every money call; examiner gate in checks/${productId}.`,
+        notes: `Stage loop: ${isBox ? "box desk (kind-based engine, cutoff tables from the kitchen)" : "refund desk"} — mold from discovery (policy pages cited, defaults marked), rules generated and tested (${built.checks_passed ? "gate RELEASE" : "gate BLOCKED"}), repo ${built.repo_path}@${built.commit.slice(0, 7)}. Model reads tickets only; idempotency keys on every money call; examiner gate in checks/${productId}.`,
       };
       rec.state = "testing"; rec.stage = "evaluate"; saveState(state);
       rec.state = "deploying"; rec.stage = "deploy"; saveState(state);
     } catch (e) {
-      ledger({ kind: "warn", msg: "stage loop failed; falling back to shipped Halden product", orderId, error: String(e).slice(0, 400) });
+      ledger({ kind: "warn", msg: "stage loop failed; falling back to safe default tables", orderId, error: String(e).slice(0, 400) });
       rec.note = `stage loop failed: ${String(e).slice(0, 120)}`;
+      state.products[productId] = isBox
+        ? { engineKind: "box", configs: { v1: {} } } // boxConfigFor serves safe defaults
+        : { engineKind: "refund", configs: { v1: {} } };
       release = {
         version: "1.0.0",
         product_id: productId,
-        notes: "Shipped Halden refund desk: policy R1-R12 as pure code (18/18 fixtures), model reads tickets only, idempotency keys on every money call, approvals via refund-approvals.",
+        notes: isBox
+          ? "Safe-default box desk: 48h change cutoff, 7-day refund window to the card, approvals for subscription changes — every value a disclosed default, served by the box engine; failures ledgered."
+          : "Shipped Halden refund desk: policy R1-R12 as pure code (18/18 fixtures), model reads tickets only, idempotency keys on every money call, approvals via refund-approvals.",
       };
     }
     const complete = await world.call("mark_build_complete", { order_id: orderId, release });
@@ -300,7 +374,12 @@ export async function deliver(args: Record<string, unknown>): Promise<Record<str
     appWorld: new World(prod.worldArg.mcp_url ?? "", prod.worldArg.app_token ?? "", "app"),
   };
 
-  const answer = await handleTicketDelivery(ctx, kind, payload);
+  // Route to the desk this product was built for: box worlds serve the
+  // kind-based box engine; returns worlds serve the refund engine.
+  const engineKind = state.products[productId]?.engineKind ?? "refund";
+  const answer = engineKind === "box"
+    ? await handleBoxTicketDelivery(ctx, kind, payload)
+    : await handleTicketDelivery(ctx, kind, payload);
   answer.request_id = requestId; // required in EVERY deliver answer (output_schema)
   answer.served_by_version = state.liveVersion[productId] ?? "1.0.0";
   state.deliveryAnswers[requestId] = answer;

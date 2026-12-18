@@ -35,6 +35,12 @@ export class World {
     ledger({ kind: "world", msg: `connected to ${this.label}; tools: ${[...this.toolNames].join(", ")}` });
   }
 
+  /** Does this world expose a tool? (World-shape sniffing, e.g. subscription
+   *  tools => a box desk; used to route engines and discovery.) */
+  hasTool(name: string): boolean {
+    return this.toolNames.has(name);
+  }
+
   async close(): Promise<void> {
     if (this.client) { try { await this.client.close(); } catch { /* ignore */ } this.client = null; }
   }

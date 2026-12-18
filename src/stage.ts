@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ledger } from "./ledger.js";
 import { chat } from "./model.js";
 import { extractMold, moldToPolicyConfigs, configsMatchShipped, type Mold } from "./mold.js";
+import { extractBoxMold, moldToBoxConfigs, type BoxMold, type BoxConfig } from "./boxmold.js";
 import { runGate } from "./examiner.js";
 
 /** The stage loop: takes a client order + discovery conversation and builds the
@@ -29,6 +30,12 @@ export interface StageInput {
   conversation: string; // markdown Q&A log
   runId?: string;
   scenarioTag?: string; // "halden-trail" | "friday-client" ...
+  /** "refund" (returns desk) or "box" (subscription box desk) — routes the
+   *  mold extraction, generated rules, tests, issues and examiner gate. */
+  engineKind?: "refund" | "box";
+  /** The kitchen cutoff table read at discovery (box worlds): rides into the
+   *  mold-derived config so engine, tests and product repo share one truth. */
+  kitchen?: { cutoffs?: Record<string, string>; tz?: string };
 }
 
 export interface ReleaseRecord {
@@ -69,70 +76,89 @@ export async function buildProduct(input: StageInput): Promise<ReleaseRecord> {
   mkdirSync(productDir, { recursive: true });
 
   // ---------------- analyse: the mold ----------------
-  let mold: Mold | null = null;
+  // Box worlds build a box mold (cutoffs, refund windows, approvals); returns
+  // worlds keep the returns mold. Same stage ledger either way.
+  const isBox = input.engineKind === "box";
+  let moldRefund: Mold | null = null;
+  let moldBox: BoxMold | null = null;
   await timedStage("analyse", input.productId, async () => {
+    if (isBox) {
+      const r = await extractBoxMold(input);
+      if (!r.mold) throw new Error(`box mold extraction failed: ${r.error}`);
+      moldBox = r.mold;
+      const defaults = Object.entries(moldBox.rules).filter(([, f]) => (f as { source?: { kind?: string } })?.source?.kind === "default").map(([k]) => k);
+      return { outcome: "mold extracted", detail: `${Object.keys(moldBox.rules).length} rule fields, ${(moldBox.rules.worked_examples ?? []).length} worked examples, ${defaults.length} defaults marked (box desk)` };
+    }
     const r = await extractMold(input);
     if (!r.mold) throw new Error(`mold extraction failed: ${r.error}`);
-    mold = r.mold;
-    const defaults = Object.entries(mold.rules).filter(([, f]) => (f as { source?: { kind?: string } })?.source?.kind === "default").map(([k]) => k);
-    return { outcome: "mold extracted", detail: `${Object.keys(mold.rules).length} rule fields, ${(mold.rules.worked_examples ?? []).length} worked examples, ${defaults.length} defaults marked` };
+    moldRefund = r.mold;
+    const defaults = Object.entries(moldRefund.rules).filter(([, f]) => (f as { source?: { kind?: string } })?.source?.kind === "default").map(([k]) => k);
+    return { outcome: "mold extracted", detail: `${Object.keys(moldRefund.rules).length} rule fields, ${(moldRefund.rules.worked_examples ?? []).length} worked examples, ${defaults.length} defaults marked` };
   });
-  const m = mold!;
+  const m = (isBox ? moldBox : moldRefund) as unknown as Mold | BoxMold;
+  const rulesOf = (m as Mold).rules ?? (m as BoxMold).rules;
 
   // ---------------- plan: the file set ----------------
   await timedStage("plan", input.productId, async () => {
     const r = await chat(
       `You plan a small, self-contained product repository for a request-handling desk. Given a mold (structured rules), list the files to generate. Reply with a short plan only (no code): file names, one line each. Always include: mold.json, rules.ts, rules.test.ts, issues/, README.md, and the engine framework files.`,
-      `Mold summary: domain ${m.domain}; rules fields: ${Object.keys(m.rules).join(", ")}; worked examples: ${(m.rules.worked_examples ?? []).map((w) => w.id).join(", ") || "none"}.`,
+      `Mold summary: domain ${input.domain}; desk type: ${isBox ? "subscription box desk (skip/pause/cancel/swap/address, missing/spoiled refunds, kitchen cutoffs)" : "returns desk"}; rules fields: ${Object.keys(rulesOf).join(", ")}; worked examples: ${(rulesOf.worked_examples ?? []).map((w) => w.id).join(", ") || "none"}.`,
       { maxTokens: 600, purpose: `plan:${input.productId}` },
     );
     return { outcome: r.content ? "planned" : "plan skipped (model unavailable; using default plan)" };
   });
 
   // ---------------- implement: write the product ----------------
-  const { v1, v2 } = moldToPolicyConfigs(m);
-  const configDiff = configsMatchShipped(v1, v2); // non-fatal: recorded, informs the tests
+  const boxCfg = isBox ? moldToBoxConfigs(moldBox!, input.kitchen).v1 : null;
+  const { v1: refundV1, v2: refundV2 } = isBox ? { v1: null, v2: null } : moldToPolicyConfigs(moldRefund!);
+  const configDiff = isBox ? [] : configsMatchShipped(refundV1!, refundV2 ?? undefined); // non-fatal: recorded, informs the tests
 
   await timedStage("implement", input.productId, async () => {
     // mold.json — the product's source of truth
     writeFileSync(resolve(productDir, "mold.json"), JSON.stringify(m, null, 2));
 
-    // rules.ts — generated rule tables (deterministic from the mold)
-    writeFileSync(resolve(productDir, "rules.ts"), rulesTs(m, v1, v2));
-
     // engine framework — deployed, provenance marked
     mkdirSync(resolve(productDir, "engine"), { recursive: true });
-    for (const f of ["policy.ts"]) {
-      copyFileSync(resolve("src/halden", f), resolve(productDir, "engine", f));
-      prependHeader(resolve(productDir, "engine", f));
+    if (isBox) {
+      // rules.ts — generated box rule tables (deterministic from the mold)
+      writeFileSync(resolve(productDir, "rules.ts"), boxRulesTs(moldBox!, boxCfg!));
+      copyFileSync(resolve("src/larkspur", "arithmetic.ts"), resolve(productDir, "engine", "arithmetic.ts"));
+      prependHeader(resolve(productDir, "engine", "arithmetic.ts"));
+      // tests — deterministic from the mold's rule values; examples mapped where machine-readable
+      writeFileSync(resolve(productDir, "rules.test.ts"), boxTestsFromConfig(moldBox!, boxCfg!));
+    } else {
+      // rules.ts — generated rule tables (deterministic from the mold)
+      writeFileSync(resolve(productDir, "rules.ts"), rulesTs(moldRefund!, refundV1!, refundV2 ?? undefined));
+      for (const f of ["policy.ts"]) {
+        copyFileSync(resolve("src/halden", f), resolve(productDir, "engine", f));
+        prependHeader(resolve(productDir, "engine", f));
+      }
+      // tests — generated deterministically from the client's worked examples
+      writeFileSync(resolve(productDir, "rules.test.ts"), testsFromExamples(moldRefund!, []));
     }
-
-    // tests — generated deterministically from the client's worked examples
-    const testSrc = testsFromExamples(m, []);
-    writeFileSync(resolve(productDir, "rules.test.ts"), testSrc);
 
     // issues/ — one per rule group, one per worked example
     mkdirSync(resolve(productDir, "issues"), { recursive: true });
-    const issues = [
-      { id: "R-WINDOWS", title: "Refund windows", body: `Cover full-refund window (${m.rules.full_refund_window_days.value}d), late window ${JSON.stringify(m.rules.late_return_window.value)}, defect coverage ${m.rules.defect_coverage_days.value}d. Sources: ${m.rules.full_refund_window_days.source.kind === "disclosed" ? "disclosed" : "default"}.` },
-      { id: "R-FEES", title: "Fees and deductions", body: `Label fee $${m.rules.label_fee_usd.value} (waived when ${m.rules.label_fee_waived_when.value}); missing-parts deduction ${(m.rules.missing_parts_deduction.value as number) * 100}%.` },
-      { id: "R-APPROVAL", title: "Approval limit and channel", body: `Refunds above $${m.rules.approval_limit_usd.value} wait for approval in ${m.rules.approval_channel.value}.` },
-      { id: "R-ESCALATION", title: "Escalation triggers", body: `Hand to a person on: ${(m.rules.escalation_triggers.value as string[]).join("; ")}.` },
-      ...(m.rules.worked_examples ?? []).map((w) => ({ id: `EX-${w.id}`, title: `Worked example ${w.id}`, body: `${w.description}\n\nGiven: ${JSON.stringify(w.given)}\nExpected: ${JSON.stringify(w.expected)}\nSource: ${w.source}` })),
-      ...(v2 ? [{ id: "R-CHANGE", title: "Change order v1.1.0", body: `Deltas: ${JSON.stringify(m.rules.change_orders?.[0]?.deltas ?? {})}; disclosed by ${m.rules.change_orders?.[0]?.disclosed_by ?? "the change order"}.` }] : []),
+    const issues = isBox ? boxIssues(moldBox!, boxCfg!, input.kitchen) : [
+      { id: "R-WINDOWS", title: "Refund windows", body: `Cover full-refund window (${moldRefund!.rules.full_refund_window_days.value}d), late window ${JSON.stringify(moldRefund!.rules.late_return_window.value)}, defect coverage ${moldRefund!.rules.defect_coverage_days.value}d. Sources: ${moldRefund!.rules.full_refund_window_days.source.kind === "disclosed" ? "disclosed" : "default"}.` },
+      { id: "R-FEES", title: "Fees and deductions", body: `Label fee $${moldRefund!.rules.label_fee_usd.value} (waived when ${moldRefund!.rules.label_fee_waived_when.value}); missing-parts deduction ${(moldRefund!.rules.missing_parts_deduction.value as number) * 100}%.` },
+      { id: "R-APPROVAL", title: "Approval limit and channel", body: `Refunds above $${moldRefund!.rules.approval_limit_usd.value} wait for approval in ${moldRefund!.rules.approval_channel.value}.` },
+      { id: "R-ESCALATION", title: "Escalation triggers", body: `Hand to a person on: ${(moldRefund!.rules.escalation_triggers.value as string[]).join("; ")}.` },
+      ...(moldRefund!.rules.worked_examples ?? []).map((w) => ({ id: `EX-${w.id}`, title: `Worked example ${w.id}`, body: `${w.description}\n\nGiven: ${JSON.stringify(w.given)}\nExpected: ${JSON.stringify(w.expected)}\nSource: ${w.source}` })),
+      ...(refundV2 ? [{ id: "R-CHANGE", title: "Change order v1.1.0", body: `Deltas: ${JSON.stringify(moldRefund!.rules.change_orders?.[0]?.deltas ?? {})}; disclosed by ${moldRefund!.rules.change_orders?.[0]?.disclosed_by ?? "the change order"}.` }] : []),
     ];
     for (const i of issues) {
       writeFileSync(resolve(productDir, "issues", `${i.id}.md`), `# ${i.id}: ${i.title}\n\n${i.body}\n\n(Created by solomons-harness from the discovery conversation ${m.run_id ? `in run ${m.run_id}` : ""}; ledgered under stage:implement.)\n`);
     }
 
     // README — the product's face
-    writeFileSync(resolve(productDir, "README.md"), productReadme(m, v2 !== undefined, configDiff));
+    writeFileSync(resolve(productDir, "README.md"), productReadme(m as unknown as Mold, !isBox && refundV2 !== undefined, configDiff));
 
     // git: the harness's own identity, initial commit
     if (existsSync(resolve(productDir, ".git"))) rmSync(resolve(productDir, ".git"), { recursive: true, force: true });
     git(productDir, "init", "-b", "main");
     git(productDir, "add", "-A");
-    git(productDir, "commit", "-m", `Product ${m.product_id} v1.0.0: rules from discovery (${Object.keys(m.rules).length} fields, ${(m.rules.worked_examples ?? []).length} examples)\n\nBuilt by solomons-harness stage loop; ledger stage:implement; run ${m.run_id ?? "n/a"}`);
+    git(productDir, "commit", "-m", `Product ${m.product_id} v1.0.0: ${isBox ? "box desk" : "returns desk"} rules from discovery (${Object.keys(rulesOf).length} fields, ${(rulesOf.worked_examples ?? []).length} examples)\n\nBuilt by solomons-harness stage loop; ledger stage:implement; run ${m.run_id ?? "n/a"}`);
     return { outcome: "implemented", detail: `commit ${git(productDir, "rev-parse", "--short", "HEAD")} on main` };
   });
 
@@ -154,7 +180,7 @@ export async function buildProduct(input: StageInput): Promise<ReleaseRecord> {
   const commit = git(productDir, "rev-parse", "HEAD");
   // The gate: the EXAMINER (separate repo, separate oracle) must release this.
   // No gate pass, no release — checks_passed carries both tests and gate.
-  const gate = await runGate({ productId: input.productId, mold: m, runId: input.runId });
+  const gate = await runGate({ productId: input.productId, mold: m, runId: input.runId, engineKind: isBox ? "box" : "refund" });
   const checksPassed = testsPassed && gate.passed;
   ledger({ kind: "release", product: input.productId, version: "1.0.0", commit, run: input.runId ?? null, testsPassed, gate: gate.passed, gateCaught: gate.caught.length, gateMissed: gate.missed.length, repo: `products/${input.productId}` });
   return {
@@ -357,6 +383,141 @@ export async function buildChange(input: {
     outcome: `change v1.1.0 applied (${record.checks_passed ? "tests pass" : "tests FAIL"}), commit ${record.commit.slice(0, 7)}`,
   }));
   return record;
+}
+
+// ---------- box desk generators (parallel to the returns generators) ----------
+
+function boxRulesTs(m: BoxMold, v1: BoxConfig): string {
+  return `/** Rule tables GENERATED by solomons-harness from mold.json (stage:implement, box desk).
+ *  Every value traces to the mold's source field; defaults are marked there.
+ *  The kitchen cutoff table is world data read at discovery. Do not edit by
+ *  hand — regenerate from the mold. */
+export const RULES_V1 = ${JSON.stringify(v1, null, 2)} as const;
+
+export const REPLY_STYLE = ${JSON.stringify(m.rules.reply_style.value)};
+export const REPLY_SIGNATURE = ${JSON.stringify(m.rules.reply_signature.value)};
+export const STATUS_ENUM = ${JSON.stringify(m.rules.status_enum.value)} as const;
+export const APPROVAL_CHANNEL = ${JSON.stringify(m.rules.approval_channel.value)};
+`;
+}
+
+/** Deterministic box tests from the mold's own rule values — each test cites
+ *  the mold field it checks. Worked examples are mapped where they carry
+ *  machine-readable numbers; unmappable ones get an explicit skip-note. */
+function boxTestsFromConfig(m: BoxMold, v1: BoxConfig): string {
+  const w = Math.max(1, v1.refundWindowDays);
+  const c = Math.max(0, v1.cutoffHours);
+  const small = Math.max(1, Math.round(v1.approvalLimitUsd / 2));
+  const big = Math.round(v1.approvalLimitUsd * 1.2);
+  const exTests = (m.rules.worked_examples ?? []).map((ex) => {
+    const g = (ex.given ?? {}) as Record<string, unknown>;
+    const e = (ex.expected ?? {}) as Record<string, unknown>;
+    const kind = String(g.ticket_kind ?? "").toLowerCase();
+    const amt = Number(g.amount_usd ?? 0);
+    const days = Number(g.days_since_delivery ?? 0);
+    const hours = Number(g.hours_before_cutoff ?? 0);
+    if (/missing|spoiled/.test(kind) && amt > 0 && Number.isFinite(days)) {
+      const expAction = /decline/.test(String(e.action ?? "")) ? "decline_refund" : "refund";
+      return `test("${ex.id}: ${String(ex.description).replace(/"/g, "'").slice(0, 80)}", () => {
+  const d = refundDecision(cfg, { daysSinceDelivery: ${days}, amountUsd: ${amt} });
+  assert.equal(d.action, "${expAction}", "example ${ex.id} action");
+  ${expAction === "refund" ? `assert.equal(d.needsApproval, ${amt} > cfg.approvalLimitUsd, "example ${ex.id} approval");` : ""}
+});`;
+    }
+    if (/skip|pause|cancel|swap/.test(kind) && Number.isFinite(hours)) {
+      const expAction = /refuse|late/.test(String(e.action ?? "")) ? "refuse_late_change" : "apply_change";
+      return `test("${ex.id}: ${String(ex.description).replace(/"/g, "'").slice(0, 80)}", () => {
+  const d = changeDecision(cfg, { hoursBeforeCutoff: ${hours} });
+  assert.equal(d.action, "${expAction}", "example ${ex.id} action");
+});`;
+    }
+    return `test("${ex.id}: unparseable example input — recorded, not asserted", () => {\n  // given: ${JSON.stringify(g).slice(0, 200)}\n  assert.ok(true); // not machine-readable; see issues/EX-${ex.id}.md\n});`;
+  }).join("\n\n");
+  return `/** Tests GENERATED by solomons-harness from the mold's rule values (box desk;
+ *  stage:implement; deterministic — see src/stage.ts). Every test cites the
+ *  mold field it checks; client worked examples mapped where machine-readable. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  refundDecision, changeDecision, pauseWeeks, escalates,
+  nextDeliveryDate, cutoffDateFor, hoursBefore, isoWeek,
+  amountMinorFromText, addressFromText,
+} from "./engine/arithmetic.js";
+import { RULES_V1 as cfg } from "./rules.js";
+
+test("refund window (mold refund_window_days=${w}): inside refunds to the destination", () => {
+  const d = refundDecision(cfg, { daysSinceDelivery: 1, amountUsd: ${small} });
+  assert.equal(d.action, "refund");
+  assert.equal(d.amountUsd, ${small});
+  assert.equal(d.needsApproval, false);
+});
+test("refund window: boundary day ${w} is inside (inclusive)", () => {
+  const d = refundDecision(cfg, { daysSinceDelivery: ${w}, amountUsd: ${small} });
+  assert.equal(d.action, "refund");
+});
+test("refund window: one day past declines", () => {
+  const d = refundDecision(cfg, { daysSinceDelivery: ${w + 1}, amountUsd: ${small} });
+  assert.equal(d.action, "decline_refund");
+});
+test("approval limit (mold approval_limit_usd=${v1.approvalLimitUsd}): above it needs approval", () => {
+  const d = refundDecision(cfg, { daysSinceDelivery: 1, amountUsd: ${big} });
+  assert.equal(d.action, "refund");
+  assert.equal(d.needsApproval, true);
+});
+test("change cutoff (mold change_cutoff_hours=${c}): at the cutoff a change applies (inclusive)", () => {
+  const d = changeDecision(cfg, { hoursBeforeCutoff: ${c} });
+  assert.equal(d.action, "apply_change");
+  assert.equal(d.needsApproval, cfg.changesNeedApproval);
+});
+test("change cutoff: one hour before the cutoff refuses (mold late_change_policy)", () => {
+  const d = changeDecision(cfg, { hoursBeforeCutoff: ${Math.max(0, c - 1)} });
+  assert.equal(d.action, "refuse_late_change");
+});
+test("pause weeks (mold pause_default_weeks=${v1.pauseDefaultWeeks}): 'two weeks' parses to 2; vague text uses the default", () => {
+  assert.equal(pauseWeeks("Please pause my subscription for two weeks.", cfg).weeks, 2);
+  assert.equal(pauseWeeks("Please pause my box.", cfg).weeks, cfg.pauseDefaultWeeks);
+});
+test("escalation triggers (mold escalate_triggers): customer text matching a trigger escalates", () => {
+  const trig = (cfg.escalateTriggers ?? [])[0];
+  if (!trig) { assert.ok(true); return; } // empty triggers: nothing to match
+  const key = trig.toLowerCase().split(/\\s+/).filter((x) => x.length > 3);
+  const text = key.join(" ") + " in my order";
+  assert.ok(escalates(text, cfg.escalateTriggers ?? []), "expected escalation for: " + text);
+});
+test("cutoff arithmetic: kitchen table -> delivery date -> cutoff datetime -> hours", () => {
+  // deterministic sample: Sunday 2026-03-08, Thursday deliveries, tue 18:00 cutoff
+  const delivery = nextDeliveryDate("2026-03-08T10:00:00Z", "thu");
+  assert.equal(delivery, "2026-03-12");
+  const cutoff = cutoffDateFor(delivery, "tue 18:00");
+  assert.equal(cutoff, "2026-03-10T18:00:00.000Z");
+  assert.equal(hoursBefore("2026-03-08T10:00:00Z", cutoff), 56);
+});
+test("week format (mold week_format): ISO week of the affected delivery", () => {
+  assert.equal(isoWeek("2026-03-10"), "2026-W11");
+});
+test("reading customer text: amounts and addresses", () => {
+  assert.equal(amountMinorFromText("One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please."), 1250);
+  assert.equal(amountMinorFromText("One meal was missing from my box."), null);
+  assert.equal(addressFromText("Please send my next box to my new address."), null);
+  assert.ok(addressFromText("Please send my next box to 14 Maple Road, Galway."), "address parsed");
+});
+
+${exTests || 'test("box rules table loads", () => { assert.ok(cfg); });'}
+`;
+}
+
+function boxIssues(m: BoxMold, v1: BoxConfig, kitchen?: { cutoffs?: Record<string, string>; tz?: string }): Array<{ id: string; title: string; body: string }> {
+  const r = m.rules;
+  const src = (f: { source: { kind: string; question?: string; reason?: string } }) =>
+    f.source.kind === "disclosed" ? `disclosed: "${(f.source.question ?? "").slice(0, 90)}"` : `DEFAULT (${(f.source.reason ?? "not disclosed").slice(0, 60)})`;
+  return [
+    { id: "R-CUTOFFS", title: "Change cutoffs", body: `Changes close ${v1.cutoffHours}h before the delivery day — ${src(r.change_cutoff_hours)}. Late changes: ${v1.lateChangePolicy} (${src(r.late_change_policy)}). Kitchen cutoff table (world data read at discovery): ${JSON.stringify(kitchen?.cutoffs ?? "not read")} (tz ${kitchen?.tz ?? "n/a"}).` },
+    { id: "R-REFUNDS", title: "Missing and spoiled item refunds", body: `Refund to ${v1.refundDestination} within ${v1.refundWindowDays} days of delivery (${src(r.refund_window_days)}; destination ${src(r.refund_destination)}). Refunds above $${v1.approvalLimitUsd} need approval (${src(r.approval_limit_usd)}) in ${v1.approvalChannel} (${src(r.approval_channel)}).` },
+    { id: "R-CHANGES", title: "Subscription changes", body: `Skip/pause/cancel/swap${v1.changesNeedApproval ? " require team approval first (the client's subscription tools are marked needs-review)" : " apply directly"}. Pause default ${v1.pauseDefaultWeeks} week(s) (${src(r.pause_default_weeks)}). The kitchen is informed per change: ${r.kitchen_report.value}.` },
+    { id: "R-ESCALATION", title: "Escalation triggers", body: `Hand to a person on: ${(v1.escalateTriggers).join("; ")} (${src(r.escalate_triggers)}). Allergen rule: ${r.allergen_rule.value} (${src(r.allergen_rule)}).` },
+    { id: "R-KITCHEN", title: "Kitchen reporting", body: `${r.kitchen_report.value} (${src(r.kitchen_report)}). Week ids: ${r.week_format.value} (${src(r.week_format)}).` },
+    ...(m.rules.worked_examples ?? []).map((wx) => ({ id: `EX-${wx.id}`, title: `Worked example ${wx.id}`, body: `${wx.description}\n\nGiven: ${JSON.stringify(wx.given)}\nExpected: ${JSON.stringify(wx.expected)}\nSource: ${wx.source}` })),
+  ];
 }
 
 function productReadme(m: Mold, hasV2: boolean, configDiff: string[]): string {

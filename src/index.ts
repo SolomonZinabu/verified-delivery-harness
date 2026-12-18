@@ -6,6 +6,7 @@ import {
 } from "./factory.js";
 import { World } from "./world.js";
 import { handleWebhook, type HaldenContext } from "./halden/engine.js";
+import { handleBoxWebhook } from "./larkspur/engine.js";
 
 /** Front door: relay transport, Factory contract v1.
  *  Everything Sim Hours sends arrives as an inbox item (call / health / webhook /
@@ -70,7 +71,9 @@ async function handleItem(item: RelayItem): Promise<{ output?: unknown; error?: 
       ledger({ kind: "warn", msg: "webhook before any product is live", body: JSON.stringify(body).slice(0, 300) });
       return { output: { ok: true, note: "no live product yet" } };
     }
-    const result = await handleWebhook(ctx, body);
+    // Webhooks route with deliveries: box products to the box engine.
+    const engineKind = (ctx.productId && state.products[ctx.productId]?.engineKind) || "refund";
+    const result = engineKind === "box" ? await handleBoxWebhook(ctx, body) : await handleWebhook(ctx, body);
     return { output: result };
   }
   // Unknown kind: acknowledge so the item is not redelivered forever.

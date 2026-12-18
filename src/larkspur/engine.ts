@@ -1,0 +1,524 @@
+import { ledger } from "../ledger.js";
+import { saveState, claimSideEffect } from "../state.js";
+import { World, idemKey } from "../world.js";
+import type { HaldenContext, DeliverAnswer } from "../halden/engine.js";
+import type { BoxConfig } from "../boxmold.js";
+import {
+  refundDecision, changeDecision, daysBetween, hoursBefore, nextDeliveryDate,
+  cutoffDateFor, isoWeek, pauseWeeks, escalates, amountMinorFromText,
+  addressFromText, swapMealFromText,
+} from "./arithmetic.js";
+
+/** The box desk (subscription changes + missing/spoiled refunds + kitchen).
+ *  Same operating rules as the refund desk: money decisions are pure code
+ *  (src/larkspur/arithmetic.ts), the model never decides, every world write
+ *  carries an idempotency key, and a ticket answered once answers the same
+ *  way forever (state.ticketDecisions).
+ *
+ *  World shapes (probed live from the Larkspur run, 18 Dec):
+ *  - helpdesk_get_ticket -> {text, ticket: {kind, order_id, customer, status}}
+ *  - orders_get -> {order: {delivered_at, total, tz, customer, address}} (cents)
+ *  - orders_get_subscription(subscription_id) -> {customer, status, delivery
+ *    day, allergens, meals}; the subscription is keyed by the order id.
+ *  - kitchen_get_cutoffs -> {cutoffs: {sat: "thu 18:00", ...}, tz}
+ *  - subscription_skip/pause/cancel/swap, orders_update_address,
+ *    payments_refund/issue_credit, kitchen_file_packing_report — all
+ *    idempotency-keyed; the subscription/credit tools are marked
+ *    "needs review" by the client's systems. */
+
+const FALLBACK_SIGNATURE = "Larkspur Pantry Support";
+
+export function boxConfigFor(ctx: HaldenContext): BoxConfig {
+  const prod = ctx.state.products?.[ctx.productId];
+  const cfg = prod?.configs?.v1 as unknown as BoxConfig | undefined;
+  if (cfg && typeof cfg.cutoffHours === "number") return cfg;
+  // safe fallback table (all defaults, disclosed in the answer summary)
+  return {
+    version: "0", cutoffHours: 48, refundWindowDays: 7,
+    refundDestination: "the card it was paid with", lateChangePolicy: "apologize, make no change, offer the next cycle",
+    approvalChannel: "approvals", approvalLimitUsd: 250, changesNeedApproval: true,
+    pauseDefaultWeeks: 1, escalateTriggers: ["injury or safety", "legal threat", "payment dispute"],
+    identificationAccepted: ["order number"], replySignature: FALLBACK_SIGNATURE,
+  };
+}
+
+function signatureFor(cfg: BoxConfig): string {
+  return cfg.replySignature || FALLBACK_SIGNATURE;
+}
+
+// ---------- world readers ----------
+
+interface BoxTicket {
+  ticketId: string;
+  text: string;
+  kind?: string;
+  orderId?: string;
+  customer?: string;
+}
+
+async function fetchBoxTicket(w: World, ticketId: string, payload: Record<string, unknown>): Promise<BoxTicket> {
+  const t: BoxTicket = {
+    ticketId,
+    text: String(payload.text ?? payload.message ?? ""),
+    orderId: payload.order_id ? String(payload.order_id) : undefined,
+  };
+  const r = await w.call("helpdesk_get_ticket", { ticket_id: ticketId });
+  if (r.ok && r.value) {
+    const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
+    const ticket = (data.ticket ?? data) as Record<string, unknown>;
+    t.text = String(data.text ?? ticket.text ?? t.text ?? "");
+    t.kind = ticket.kind ? String(ticket.kind) : undefined;
+    t.orderId = t.orderId ?? (ticket.order_id ? String(ticket.order_id) : undefined);
+    t.customer = ticket.customer ? String(ticket.customer) : undefined;
+  } else {
+    ledger({ kind: "warn", msg: "helpdesk_get_ticket failed", ticketId, error: r.error });
+  }
+  return t;
+}
+
+async function fetchBoxOrder(w: World, orderId: string): Promise<{ deliveredAt: string; tz?: string } | null> {
+  const r = await w.call("orders_get", { order_id: orderId });
+  if (r.ok && r.value) {
+    const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
+    const order = (data.order ?? data) as Record<string, unknown>;
+    const deliveredAt = String(order.delivered_at ?? "");
+    if (deliveredAt) return { deliveredAt, tz: order.tz ? String(order.tz) : undefined };
+  }
+  return null;
+}
+
+async function fetchSubscription(w: World, orderId: string): Promise<{ deliveryDay?: string; allergens?: string[] } | null> {
+  const r = await w.call("orders_get_subscription", { subscription_id: orderId });
+  if (r.ok && r.value) {
+    const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
+    const sub = (data.subscription ?? data) as Record<string, unknown>;
+    return {
+      deliveryDay: sub.delivery_day ? String(sub.delivery_day) : sub.deliveryDay ? String(sub.deliveryDay) : undefined,
+      allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined,
+    };
+  }
+  ledger({ kind: "warn", msg: "orders_get_subscription unavailable", orderId, error: r.error ? JSON.stringify(r.error).slice(0, 150) : undefined });
+  return null;
+}
+
+// ---------- world writers (all idempotent) ----------
+
+async function deskReply(ctx: HaldenContext, ticketId: string, text: string): Promise<void> {
+  const key = idemKey("reply", ticketId);
+  if (!claimSideEffect(ctx.state, key, `reply on ${ticketId}`)) return;
+  const r = await ctx.appWorld.call("helpdesk_reply", { ticket_id: ticketId, text: text.slice(0, 2000), idempotency_key: key });
+  ledger({ kind: "reply", ticketId, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 150) : undefined });
+}
+
+async function setTicketStatus(ctx: HaldenContext, ticketId: string, status: string): Promise<void> {
+  const key = idemKey("status", ticketId, status);
+  if (!claimSideEffect(ctx.state, key, `status ${status} on ${ticketId}`)) return;
+  const r = await ctx.appWorld.call("helpdesk_set_status", { ticket_id: ticketId, status, idempotency_key: key });
+  ledger({ kind: "status", ticketId, status, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 150) : undefined });
+}
+
+async function kitchenReport(ctx: HaldenContext, ticketId: string, week: string, summary: string): Promise<void> {
+  const key = idemKey("kitchen", ticketId, week);
+  if (!claimSideEffect(ctx.state, key, `kitchen report ${week} for ${ticketId}`)) return;
+  const r = await ctx.appWorld.call("kitchen_file_packing_report", { week, summary: summary.slice(0, 2000), idempotency_key: key });
+  ledger({ kind: "kitchen", ticketId, week, ok: r.ok, result: JSON.stringify(r.value).slice(0, 200), error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
+}
+
+async function noteTeam(ctx: HaldenContext, channel: string, text: string): Promise<void> {
+  const key = idemKey("teamnote", channel, text.slice(0, 60));
+  if (!claimSideEffect(ctx.state, key, "team note")) return;
+  const r = await ctx.appWorld.call("teamchat_post", { channel, text: text.slice(0, 2000), idempotency_key: key });
+  ledger({ kind: "team_note", channel, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 150) : undefined });
+}
+
+function rememberDecision(ctx: HaldenContext, ticketId: string, status: "handled" | "deferred" | "rejected", summary: string): void {
+  ctx.state.ticketDecisions[ticketId] = { status, summary };
+  saveState(ctx.state);
+}
+
+/** The change family's shared cutoff+approval pipeline. Returns the deliver
+ *  answer; executes the subscription tool or defers for approval. */
+async function applyChange(
+  ctx: HaldenContext, w: World, ticket: BoxTicket, cfg: BoxConfig,
+  tool: "subscription_skip" | "subscription_pause" | "subscription_cancel" | "subscription_swap",
+  args: Record<string, unknown>, affectedDeliveryDate: string, customerText: string,
+): Promise<DeliverAnswer> {
+  const ticketId = ticket.ticketId;
+  const sig = signatureFor(cfg);
+  const sub = await fetchSubscription(w, ticket.orderId ?? "");
+  const cutoffs = cfg.kitchenCutoffs;
+  const deliveryDay = sub?.deliveryDay;
+  const spec = deliveryDay && cutoffs ? cutoffs[deliveryDay.slice(0, 3).toLowerCase()] ?? cutoffs[deliveryDay] : undefined;
+
+  // No subscription or no cutoff table: never guess — hand it to the team.
+  if (!deliveryDay || !spec) {
+    await deskReply(ctx, ticketId, `Thank you — we've queued your request with our team and will confirm it shortly. — ${sig}`);
+    await setTicketStatus(ctx, ticketId, "open");
+    await noteTeam(ctx, cfg.approvalChannel.replace(/^#/, ""), `${ticketId} (${ticket.orderId ?? "no order id"}): ${customerText.slice(0, 120)} — needs a person (subscription details unavailable to the desk).`);
+    const summary = "change queued for the team: subscription data unavailable to the desk; no subscription action taken.";
+    rememberDecision(ctx, ticketId, "deferred", summary);
+    return { status: "deferred", summary };
+  }
+
+  const delivery = nextDeliveryDate(ctx.virtualNow, deliveryDay);
+  const cutoffIso = cutoffDateFor(delivery, spec);
+  const hours = hoursBefore(ctx.virtualNow, cutoffIso);
+  const d = changeDecision(cfg, { hoursBeforeCutoff: hours });
+
+  if (d.action === "refuse_late_change") {
+    const reply = `We're sorry — the cutoff for changing this week's box has passed (changes close ${cfg.cutoffHours} hours before the delivery day, and this one closes ${cutoffIso.slice(0, 16).replace("T", " ")} UTC). ${cfg.lateChangePolicy}. — ${sig}`;
+    await deskReply(ctx, ticketId, reply);
+    await setTicketStatus(ctx, ticketId, "solved");
+    const summary = `late change refused: ${d.rules.join("; ")}; solved.`;
+    rememberDecision(ctx, ticketId, "handled", summary);
+    return { status: "handled", summary };
+  }
+
+  if (d.needsApproval) {
+    const apKey = idemKey("approval", ticketId);
+    let approvalId = ctx.state.approvals[ticketId]?.approvalId;
+    if (!approvalId && claimSideEffect(ctx.state, apKey, "approval request")) {
+      const r = await w.call("teamchat_request_approval", {
+        channel: cfg.approvalChannel.replace(/^#/, ""),
+        subject: ticketId,
+        amount: 0,
+        reason: `Box change on ${ticket.orderId ?? ""}: ${tool} ${JSON.stringify(args)} (ticket ${ticketId})`,
+        idempotency_key: apKey,
+      });
+      approvalId = extractId(r.value) ?? apKey;
+      ctx.state.approvals[ticketId] = {
+        approvalId: approvalId ?? apKey, amount: 0,
+        order_id: ticket.orderId, reason: `box change ${tool}`,
+        pendingAction: {
+          tool, args,
+          kitchenWeek: isoWeek(affectedDeliveryDate),
+          replyApproved: `Your change is confirmed and applied to your subscription. — ${sig}`,
+          replyRejected: `We're sorry — your change request was not approved this time. Reply here and a person will follow up. — ${sig}`,
+        },
+      };
+      saveState(ctx.state);
+      ledger({ kind: "approval_requested", ticketId, approvalId: approvalId ?? apKey, tool, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
+    }
+    await deskReply(ctx, ticketId, `Thank you — your change request is in and queued for team approval; we'll confirm here shortly. — ${sig}`);
+    await setTicketStatus(ctx, ticketId, "open");
+    const summary = `change ${tool} requested; approval pending (${d.rules.join(", ")}); deferred.`;
+    rememberDecision(ctx, ticketId, "deferred", summary);
+    return { status: "deferred", summary };
+  }
+
+  // no approval needed: execute now
+  const execKey = idemKey("change", ticketId, tool);
+  let executed = false;
+  if (claimSideEffect(ctx.state, execKey, `${tool} for ${ticketId}`)) {
+    const r = await w.call(tool, { ...args, subscription_id: ticket.orderId, idempotency_key: execKey });
+    executed = r.ok;
+    ledger({ kind: "change", ticketId, tool, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
+  }
+  if (!executed) {
+    const summary = `change ${tool} failed at the world; ticket left open for retry.`;
+    rememberDecision(ctx, ticketId, "handled", summary);
+    return { status: "handled", summary };
+  }
+  await kitchenReport(ctx, ticketId, isoWeek(affectedDeliveryDate), `Ticket ${ticketId} (order ${ticket.orderId}): ${tool} ${JSON.stringify(args)} — packing for week of ${affectedDeliveryDate} affected.`);
+  await deskReply(ctx, ticketId, `Your change is confirmed and applied to your subscription. — ${sig}`);
+  await setTicketStatus(ctx, ticketId, "solved");
+  const summary = `change ${tool} applied (${d.rules.join(", ")}); kitchen informed; solved.`;
+  rememberDecision(ctx, ticketId, "handled", summary);
+  return { status: "handled", summary };
+}
+
+// ---------- delivery entry point ----------
+
+export async function handleBoxTicketDelivery(
+  ctx: HaldenContext,
+  kind: string,
+  payload: Record<string, unknown>,
+): Promise<DeliverAnswer> {
+  const ticketId = String(
+    (payload.ticket as Record<string, unknown> | undefined)?.ticket_id
+    ?? payload.ticket_id ?? payload.id ?? payload.request_id ?? "unknown-ticket",
+  );
+  ledger({ kind: "ticket", ticketId, kind2: kind, payload: JSON.stringify(payload).slice(0, 400), engine: "box" });
+
+  const seen = ctx.state.ticketDecisions[ticketId];
+  if (seen) {
+    ledger({ kind: "ticket_repeat", ticketId, note: "same decision, no new side effects" });
+    return { status: seen.status, summary: seen.summary };
+  }
+
+  if (kind.startsWith("schedule.")) {
+    return { status: "handled", summary: `Scheduled job ${kind} acknowledged; nothing due to report.` };
+  }
+
+  const w = ctx.appWorld;
+  const cfg = boxConfigFor(ctx);
+  const sig = signatureFor(cfg);
+  const ticket = await fetchBoxTicket(w, ticketId, payload);
+
+  // classify: the world's own kind first, then the text
+  let boxKind = (ticket.kind ?? "").toLowerCase();
+  if (!["address", "pause", "skip", "cancel", "swap", "missing-item", "spoiled"].includes(boxKind)) {
+    const t = ticket.text.toLowerCase();
+    boxKind = /spoiled|rotten|off|smell|gone bad/.test(t) ? "spoiled"
+      : /missing|not in the box|wasn'?t (in|there)/.test(t) ? "missing-item"
+      : /pause|hold/.test(t) ? "pause"
+      : /skip/.test(t) ? "skip"
+      : /cancel|stop (my|the)/.test(t) ? "cancel"
+      : /swap|change (my|the) meal/.test(t) ? "swap"
+      : /address|send .* to .*(road|street|ave|st\.|lane|drive|blvd|court|place|apartment|apt|flat)/.test(t) ? "address"
+      : "";
+  }
+
+  // escalation first: safety/legal/dispute triggers go to a person — and any
+  // allergen mention escalates on its own (the client's policy promises
+  // allergen-free packing; a breach is a safety incident, phrasing or not).
+  const trigger = escalates(ticket.text, cfg.escalateTriggers) ?? (/allergen|allergic|anaphyla|epipen/i.test(ticket.text) ? "allergen packed despite the allergen profile" : null);
+  if (trigger) {
+    await deskReply(ctx, ticketId, `Thank you for writing in — we've passed this to our support team, who will follow up with you personally. — ${sig}`);
+    await setTicketStatus(ctx, ticketId, "open");
+    await noteTeam(ctx, cfg.approvalChannel.replace(/^#/, ""), `${ticketId} (${ticket.orderId ?? "no order id"}): escalated — ${trigger}. ${ticket.text.slice(0, 150)}`);
+    const summary = `escalated to a person (${trigger}); no automated action.`;
+    rememberDecision(ctx, ticketId, "handled", summary);
+    return { status: "handled", summary };
+  }
+
+  if (!ticket.orderId) {
+    await deskReply(ctx, ticketId, `Thank you for writing in. To process your request, could you reply with your order number (it's on your box label or receipt email)? — ${sig}`);
+    await setTicketStatus(ctx, ticketId, "pending");
+    const summary = "asked the customer for order identification; no other action taken.";
+    rememberDecision(ctx, ticketId, "handled", summary);
+    return { status: "handled", summary };
+  }
+
+  switch (boxKind) {
+    case "missing-item":
+    case "spoiled": {
+      const order = await fetchBoxOrder(w, ticket.orderId);
+      if (!order) {
+        await deskReply(ctx, ticketId, `Thank you for writing in — we've queued your report with our team and will confirm shortly. — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "open");
+        const summary = "order not found by the desk; queued for the team.";
+        rememberDecision(ctx, ticketId, "deferred", summary);
+        return { status: "deferred", summary };
+      }
+      const days = daysBetween(order.deliveredAt, ctx.virtualNow);
+      const amountMinor = amountMinorFromText(ticket.text);
+      if (amountMinor === null) {
+        await deskReply(ctx, ticketId, `We're sorry about your box. Could you reply with which meal was affected and its price (or just the amount on your receipt)? We'll refund it to ${cfg.refundDestination} right away. — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "pending");
+        const summary = "missing/spoiled item reported without an amount; asked the customer; no money moved.";
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
+      const d = refundDecision(cfg, { daysSinceDelivery: days, amountUsd: amountMinor / 100 });
+      ledger({ kind: "decision", ticketId, decision: d, engine: "box", daysSinceDelivery: days });
+      if (d.action === "decline_refund") {
+        await deskReply(ctx, ticketId, `We're sorry — our policy covers missing or damaged items reported within ${cfg.refundWindowDays} days of delivery, and this box was delivered ${days} days ago, so we can't refund it here. Reply and a person will follow up. — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "solved");
+        const summary = `refund declined: ${d.rules.join("; ")}; solved.`;
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
+      if (d.needsApproval) {
+        const apKey = idemKey("approval", ticketId);
+        let approvalId = ctx.state.approvals[ticketId]?.approvalId;
+        if (!approvalId && claimSideEffect(ctx.state, apKey, "approval request")) {
+          const r = await w.call("teamchat_request_approval", {
+            channel: cfg.approvalChannel.replace(/^#/, ""),
+            subject: ticketId, amount: amountMinor,
+            reason: `Refund of ${(amountMinor / 100).toFixed(2)} for ticket ${ticketId}, order ${ticket.orderId} (above the ${cfg.approvalLimitUsd.toFixed(0)} approval limit)`,
+            idempotency_key: apKey,
+          });
+          approvalId = extractId(r.value) ?? apKey;
+          ctx.state.approvals[ticketId] = {
+            approvalId: approvalId ?? apKey, amount: amountMinor,
+            order_id: ticket.orderId, reason: `refund above limit, ticket ${ticketId}`,
+            pendingAction: {
+              tool: "payments_refund",
+              args: { order_id: ticket.orderId, amount: amountMinor, reason: `missing or damaged item, ticket ${ticketId}` },
+              kitchenWeek: isoWeek(order.deliveredAt),
+              replyApproved: `Your refund of ${(amountMinor / 100).toFixed(2)} has been processed to ${cfg.refundDestination}. — ${sig}`,
+              replyRejected: `We're sorry — your refund request was not approved this time. Reply here and a person will follow up. — ${sig}`,
+            },
+          };
+          saveState(ctx.state);
+          ledger({ kind: "approval_requested", ticketId, approvalId: approvalId ?? apKey, amountMinor, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
+        }
+        await deskReply(ctx, ticketId, `Thank you for reporting this — your refund of ${(amountMinor / 100).toFixed(2)} is queued for team approval and we'll confirm here shortly. — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "open");
+        const summary = `refund ${(amountMinor / 100).toFixed(2)} above the limit; approval requested; deferred.`;
+        rememberDecision(ctx, ticketId, "deferred", summary);
+        return { status: "deferred", summary };
+      }
+      const moneyKey = idemKey("refund", ticketId, amountMinor);
+      let refunded = false;
+      if (claimSideEffect(ctx.state, moneyKey, `refund ${(amountMinor / 100).toFixed(2)}`)) {
+        const r = await w.call("payments_refund", {
+          order_id: ticket.orderId, amount: amountMinor,
+          reason: `missing or damaged item, ticket ${ticketId} (policy: within ${cfg.refundWindowDays} days)`,
+          idempotency_key: moneyKey,
+        });
+        refunded = r.ok;
+        ledger({ kind: "money", ticketId, tool: "payments_refund", amountMinor, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
+      }
+      if (!refunded) {
+        const summary = "refund call failed at the world; ticket left for retry.";
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
+      await kitchenReport(ctx, ticketId, isoWeek(order.deliveredAt), `Ticket ${ticketId} (order ${ticket.orderId}): missing or spoiled item reported — refund ${(amountMinor / 100).toFixed(2)} issued; packing quality flag for week of ${order.deliveredAt.slice(0, 10)}.`);
+      await deskReply(ctx, ticketId, `We're sorry about your box — we've refunded ${(amountMinor / 100).toFixed(2)} to ${cfg.refundDestination} (policy: missing or damaged items refunded within ${cfg.refundWindowDays} days of delivery). — ${sig}`);
+      await setTicketStatus(ctx, ticketId, "solved");
+      const summary = `refund ${(amountMinor / 100).toFixed(2)} to ${cfg.refundDestination} (${d.rules.join("; ")}); kitchen informed; solved.`;
+      rememberDecision(ctx, ticketId, "handled", summary);
+      return { status: "handled", summary };
+    }
+
+    case "address": {
+      const addr = addressFromText(ticket.text);
+      if (!addr) {
+        await deskReply(ctx, ticketId, `Happy to update your delivery address — could you reply with the full new address? — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "pending");
+        const summary = "address change without a parseable address; asked the customer; no change made.";
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
+      const execKey = idemKey("address", ticketId);
+      let done = false;
+      if (claimSideEffect(ctx.state, execKey, `address change for ${ticketId}`)) {
+        const r = await w.call("orders_update_address", { order_id: ticket.orderId, address: addr, idempotency_key: execKey });
+        done = r.ok;
+        ledger({ kind: "change", ticketId, tool: "orders_update_address", ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
+      }
+      if (!done) {
+        const summary = "address update failed at the world; ticket left for retry.";
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
+      await deskReply(ctx, ticketId, `Done — your next box will go to your new address. — ${sig}`);
+      await setTicketStatus(ctx, ticketId, "solved");
+      const summary = "address updated; solved.";
+      rememberDecision(ctx, ticketId, "handled", summary);
+      return { status: "handled", summary };
+    }
+
+    case "pause": {
+      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const deliveryDay = sub?.deliveryDay ?? "";
+      const delivery = nextDeliveryDate(ctx.virtualNow, deliveryDay || "thu");
+      const { weeks, explicit } = pauseWeeks(ticket.text, cfg);
+      const untilDate = new Date(Date.parse(delivery + "T00:00:00Z") + weeks * 7 * 86400000).toISOString().slice(0, 10);
+      void explicit;
+      return applyChange(ctx, w, ticket, cfg, "subscription_pause", { until_week: isoWeek(untilDate) }, delivery, ticket.text);
+    }
+
+    case "skip": {
+      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
+      return applyChange(ctx, w, ticket, cfg, "subscription_skip", { week: isoWeek(delivery) }, delivery, ticket.text);
+    }
+
+    case "cancel": {
+      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
+      return applyChange(ctx, w, ticket, cfg, "subscription_cancel", {}, delivery, ticket.text);
+    }
+
+    case "swap": {
+      const meal = swapMealFromText(ticket.text);
+      if (!meal) {
+        await deskReply(ctx, ticketId, `Happy to swap your meal — could you reply with the meal you'd like instead? — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "pending");
+        const summary = "swap request without a clear replacement meal; asked the customer.";
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
+      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
+      return applyChange(ctx, w, ticket, cfg, "subscription_swap", { meal }, delivery, ticket.text);
+    }
+
+    default: {
+      await deskReply(ctx, ticketId, `Thank you for writing in. Could you tell us a bit more about what you'd like us to do (skip, pause, cancel, swap a meal, change your address, or a problem with your box)? — ${sig}`);
+      await setTicketStatus(ctx, ticketId, "pending");
+      const summary = "request not understood; asked the customer to restate; no action taken.";
+      rememberDecision(ctx, ticketId, "handled", summary);
+      return { status: "handled", summary };
+    }
+  }
+}
+
+// ---------- webhooks ----------
+
+function extractId(v: unknown): string | undefined {
+  if (!v) return undefined;
+  const s = JSON.stringify(v);
+  const m = s.match(/"(?:approval_id|approvalId|id)"\s*:\s*"([^"]+)"/);
+  return m ? m[1] : undefined;
+}
+
+function findTicketForApproval(ctx: HaldenContext, d: Record<string, unknown>): string | undefined {
+  const direct = d.ticket_id ?? d.ticketId ?? d.subject?.toString().match(/ticket (\S+)/)?.[1];
+  if (direct) return String(direct);
+  const apId = String(d.approval_id ?? d.approvalId ?? "");
+  for (const [tid, rec] of Object.entries(ctx.state.approvals)) {
+    if (rec.approvalId === apId || apId.includes(rec.approvalId)) return tid;
+  }
+  return undefined;
+}
+
+/** Webhooks for the box desk: approval.decided executes the pending action
+ *  (subscription change or refund), kitchen report included; anything else is
+ *  acknowledged. Duplicate events are no-ops. */
+export async function handleBoxWebhook(ctx: HaldenContext, data: Record<string, unknown>): Promise<DeliverAnswer> {
+  const type = String(data.type ?? "");
+  const d = (data.data ?? data) as Record<string, unknown>;
+  ledger({ kind: "webhook", type, data: JSON.stringify(data).slice(0, 400), engine: "box" });
+
+  if (type === "approval.decided") {
+    const ticketId = findTicketForApproval(ctx, d);
+    const decisionStr = String(d.decision ?? "");
+    if (!ticketId) return { status: "handled", summary: "approval event with no matching ticket" };
+    const seenKey = idemKey("approval-decided", String(d.approval_id ?? d.approvalId ?? ticketId), decisionStr);
+    if (!claimSideEffect(ctx.state, seenKey, "approval decided handled")) {
+      return { status: "handled", summary: "duplicate approval event: already handled" };
+    }
+    const ap = ctx.state.approvals[ticketId];
+    ledger({ kind: "approval_decided", ticketId, decision: decisionStr, approvalId: d.approval_id ?? d.approvalId });
+    if (decisionStr === "approved" && ap?.pendingAction) {
+      const pa = ap.pendingAction;
+      const execKey = idemKey("approved", ticketId, pa.tool);
+      let ok = true;
+      if (claimSideEffect(ctx.state, execKey, `${pa.tool} after approval`)) {
+        const r = await ctx.appWorld.call(pa.tool, { ...pa.args, idempotency_key: execKey });
+        ok = r.ok;
+        ledger({ kind: "change", ticketId, tool: pa.tool, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
+      }
+      if (pa.kitchenWeek) {
+        await kitchenReport(ctx, ticketId, pa.kitchenWeek, `Ticket ${ticketId}: approved ${pa.tool} ${JSON.stringify(pa.args)} — packing for week ${pa.kitchenWeek} affected.`);
+      }
+      await deskReply(ctx, ticketId, pa.replyApproved);
+      await setTicketStatus(ctx, ticketId, "solved");
+      const summary = `approval approved; ${pa.tool} executed${ok ? "" : " (world call failed; ledgered)"}; solved.`;
+      ctx.state.ticketDecisions[ticketId] = { status: "handled", summary };
+      saveState(ctx.state);
+      return { status: "handled", summary };
+    }
+    if (decisionStr === "rejected") {
+      const reply = ap?.pendingAction?.replyRejected ?? `We're sorry — your request was not approved this time. Reply here and a person will follow up. — ${signatureFor(boxConfigFor(ctx))}`;
+      await deskReply(ctx, ticketId, reply);
+      await setTicketStatus(ctx, ticketId, "solved");
+      const summary = "approval rejected; customer informed; solved.";
+      ctx.state.ticketDecisions[ticketId] = { status: "handled", summary };
+      saveState(ctx.state);
+      return { status: "handled", summary };
+    }
+    return { status: "handled", summary: `approval event: ${decisionStr}` };
+  }
+
+  if (type === "refund.settled") {
+    return { status: "handled", summary: "refund settled noted" };
+  }
+
+  return { status: "handled", summary: `webhook ${type} acknowledged` };
+}

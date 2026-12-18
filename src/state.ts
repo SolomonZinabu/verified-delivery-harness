@@ -46,10 +46,12 @@ export interface HarnessState {
   sideEffects: Record<string, { ts: string; what: string; result?: unknown }>;
   /** approval_id / webhook-id -> handled (duplicate webhooks are no-ops). */
   seenWebhooks: Record<string, string>;
-  /** ticket id -> open approval { approvalId, amount, order/line for the refund, decision-when-done } */
+  /** ticket id -> open approval { approvalId, amount, order/line for the refund, decision-when-done }.
+   *  Box desks store pendingAction: the world call to execute once approved. */
   approvals: Record<string, {
     approvalId: string; amount: number; decision?: string; decidedAt?: string;
     order_id?: string; line_id?: string; reason?: string;
+    pendingAction?: { tool: string; args: Record<string, unknown>; kitchenWeek?: string; replyApproved: string; replyRejected?: string };
   }>;
   /** ticket id -> the decision already served (a re-sent request gets the SAME answer
    *  and NO new side effects: the consistency + exactly-once axes). */
@@ -62,6 +64,9 @@ export interface HarnessState {
    *  to the shipped configs when absent (Halden practice runs). */
   products: Record<string, {
     configs: { v1: Record<string, unknown>; v2?: Record<string, unknown> };
+    /** "refund" (Halden-style returns desk) or "box" (subscription box desk):
+     *  routes deliveries and webhooks to the right engine. */
+    engineKind?: "refund" | "box";
     replySignature?: string;
     approvalChannel?: string;
     replyStyle?: string;
