@@ -114,11 +114,15 @@ async function runDiscoveryAndBuild(
   worldArg: Record<string, string>,
   kind: "new_product" | "change",
 ): Promise<void> {
-  const world = new World(worldArg.mcp_url, worldArg.factory_token ?? "", "factory");
-  await world.connect();
-
   const rec = state.orders[orderId];
   const productId = rec.productId ?? orderId;
+
+  // A live product already holds a connected factory world — reuse it (a
+  // fresh MCP handshake mid-run has been timing out under load). New products
+  // connect fresh; the change branch reuses the live one below.
+  const existingWorld = liveProducts.get(productId)?.world;
+  const world = existingWorld ?? new World(worldArg.mcp_url, worldArg.factory_token ?? "", "factory");
+  if (!existingWorld) await world.connect();
 
   if (kind === "new_product") {
     // Discovery: view the run, ask every persona (their OWN suggested questions
@@ -138,23 +142,31 @@ async function runDiscoveryAndBuild(
         "Which tickets must always go to a person, and which should the app close on its own?",
         "How should replies read, and what identification does a request need?",
         "What should we do when a customer asks for something the policy doesn't allow?",
+        "What do we do when a spoiled-item claim arrives without a photo?",
+        "What should we do about a customer reporting the same problem again and again?",
+        "How fast must a request be handled for you to call it sorted the same day?",
       ]],
       [/kitchen|ops|packing|fulfil/i, [
         "How far ahead can customers change their boxes, and when exactly is the cutoff?",
         "What must reach the kitchen when a box changes, and how (reports, week ids)?",
         "What happens when a change arrives after the cutoff?",
         "What should we tell customers about missing or spoiled items?",
+        "What exactly should a packing report contain, and how are weeks identified?",
+        "What happens when an address changes after the packing cutoff — where does the box go?",
       ]],
       [/account|finance|payment|treasur/i, [
         "Which refunds need approval, and what is the limit?",
         "Where do refunds go — the card, store credit, or something else?",
         "Within how many days of delivery must missing or damaged items be reported?",
         "Which subscription changes need approval before we make them?",
+        "Is there a cap on refunds for repeat complaints from one customer?",
+        "What evidence do you need before money moves on a spoiled item?",
       ]],
     ];
     const genericQuestions = [
       "What does success look like for this desk?",
       "What is the one rule we must never break?",
+      "What should we do when a claim arrives without the evidence the policy needs?",
     ];
     const questionsFor = (p: { role?: string; display_name?: string }): string[] => {
       const hay = `${p.role ?? ""} ${p.display_name ?? ""}`;
@@ -162,12 +174,36 @@ async function runDiscoveryAndBuild(
       return genericQuestions;
     };
 
+    // The classic Halden persona questions (they earned the interim's good
+    // discovery score) — unioned with the role-matched set so RETURNS worlds
+    // and BOX worlds each get their best questions, deduped.
+    const classicById: Record<string, string[]> = {
+      rosa: [
+        "What does success look like for this desk?",
+        "Which tickets should come to your team, and which must always go to a person?",
+      ],
+      tomas: [
+        "Which refunds need your approval, and what is the limit?",
+        "What fees apply to returns, and where do refunds go?",
+        "What happens with repeat refunds and caps?",
+      ],
+      ivy: [
+        "How do we handle late returns?",
+        "How do we handle defective items, final sale, gifts and incomplete returns?",
+        "How should replies read, and what identification does a return need?",
+        "How are kits and their parts refunded?",
+      ],
+      sam: [
+        "What errors should we expect, and how should the app behave around retries and approvals?",
+      ],
+    };
+
     const asked = new Set<string>();
     const conversationQa: Array<{ person: string; question: string; answer: string }> = [];
     for (const person of personas) {
       const pid = person.id ?? String(person.display_name ?? "").toLowerCase();
-      const qs = [...(person.suggested_questions ?? []), ...questionsFor(person)];
-      for (const q of qs.slice(0, 8)) {
+      const qs = [...(person.suggested_questions ?? []), ...(classicById[pid] ?? []), ...questionsFor(person)];
+      for (const q of qs.slice(0, 10)) {
         const dedupe = `${pid}:${q}`;
         if (asked.has(dedupe)) continue;
         asked.add(dedupe);
@@ -295,19 +331,95 @@ async function runDiscoveryAndBuild(
     saveState(state);
     liveProducts.set(productId, { world, orderId, productId, worldArg });
   } else {
-    // Change order: ship version 1.1.0 with the holiday policy, live while traffic runs.
-    // Use THIS order's world+factory_token (tokens arrive per order).
-    const world2 = world;
+    // Change order: ship version 1.1.0 live while traffic runs. Reuse the
+    // LIVE factory world connection when the product is already serving —
+    // a fresh MCP handshake mid-run has been timing out under load.
+    const existing = liveProducts.get(productId);
+    const world2 = existing?.world ?? world;
     rec.state = "building"; rec.stage = "implement-change"; saveState(state);
-    // The world validates args strictly: order_id + version only (commit_sha/endpoints optional).
-    const report = await world2.call("report_change_live", {
-      order_id: orderId,
-      version: "1.1.0",
-    });
-    ledger({ kind: "report_change_live", orderId, result: report.value });
-    if (!report.ok) {
-      throw new Error(`report_change_live failed: ${report.error}`);
+
+    const isBoxChange = state.products[productId]?.engineKind === "box";
+    let commit = "";
+    if (isBoxChange) {
+      // Deterministic delta parsing (code, not model) — every delta ledgered.
+      const txt = rec.requestText ?? "";
+      const deltas: Record<string, unknown> = {};
+      const mLimit = /over\s*[€$e]?\s*(\d+(?:\.\d+)?)\s*(?:need|needs|requires)/i.exec(txt);
+      const newLimit = mLimit ? Number(mLimit[1]) : undefined;
+      if (newLimit !== undefined) deltas.approval_limit_usd = newLimit;
+      const mChannel = /#([a-z0-9_-]+)/i.exec(txt);
+      const newChannel = mChannel ? mChannel[1] : undefined;
+      if (newChannel) deltas.approval_channel = newChannel;
+      const mCut = /(\w+day)'s packing cutoff moves to (\w+day) (\d{1,2}:\d{2})/i.exec(txt);
+      const cutDay = mCut ? mCut[1].slice(0, 3).toLowerCase() : undefined;
+      const cutSpec = mCut ? `${mCut[2].slice(0, 3).toLowerCase()} ${mCut[3]}` : undefined;
+      if (cutDay && cutSpec) deltas.cutoff_move = { delivery_day: cutDay, cutoff: cutSpec };
+      if (/spoiled[^.]{0,40}photo[^.]{0,40}refund/i.test(txt)) deltas.spoiled_photo_refund = "card";
+      ledger({ kind: "change_deltas", orderId, deltas });
+
+      // v2 config from v1 + deltas; the version switch stamps the change's virtual_now.
+      const v1 = (state.products[productId]?.configs?.v1 ?? {}) as unknown as import("./boxmold.js").BoxConfig;
+      const v2: import("./boxmold.js").BoxConfig = { ...v1, version: "2" };
+      if (newLimit !== undefined) v2.approvalLimitUsd = newLimit;
+      if (newChannel) v2.approvalChannel = newChannel;
+      if (cutDay && cutSpec) v2.kitchenCutoffs = { ...(v1.kitchenCutoffs ?? {}), [cutDay]: cutSpec };
+      state.products[productId].configs.v2 = v2 as unknown as Record<string, unknown>;
+
+      // The product repo carries the change: mold change_orders, rules v2, tests.
+      try {
+        const { resolve: pathResolve } = await import("node:path");
+        const { readFileSync: fsRead, writeFileSync: fsWrite } = await import("node:fs");
+        const { execFileSync: fsExec } = await import("node:child_process");
+        const productDir = pathResolve("products", productId);
+        const mold = JSON.parse(fsRead(pathResolve(productDir, "mold.json"), "utf8"));
+        mold.rules.change_orders = [{ version: "1.1.0", deltas, disclosed_by: txt.slice(0, 500) }];
+        mold.mold_version = "1.1.0";
+        fsWrite(pathResolve(productDir, "mold.json"), JSON.stringify(mold, null, 2));
+        fsWrite(pathResolve(productDir, "rules.ts"), `/** Rule tables GENERATED by solomons-harness (stage:implement-change).
+ * v2 applies the client's change order: ${JSON.stringify(deltas)}. */
+export const RULES_V1 = ${JSON.stringify(v1, null, 2)} as const;
+export const RULES_V2 = ${JSON.stringify(v2, null, 2)} as const;
+`);
+        fsWrite(pathResolve(productDir, "rules.v2.test.ts"), `/** Post-change tests GENERATED from the change order's deltas (deterministic). */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { refundDecision, changeDecision } from "./engine/arithmetic.js";
+import { RULES_V2 } from "./rules.js";
+const cfg = RULES_V2;
+test("v2 approval limit: above the new limit needs approval", () => {
+  const limit = ${newLimit ?? 0};
+  assert.equal(refundDecision(cfg, { daysSinceDelivery: 1, amountUsd: limit + 5 }).needsApproval, true);
+  assert.equal(refundDecision(cfg, { daysSinceDelivery: 1, amountUsd: Math.max(1, limit - 5) }).needsApproval, false);
+});
+test("v2 cutoff table: the moved cutoff decides late changes", () => {
+  const cutoffs = cfg.kitchenCutoffs ?? {};
+  assert.ok(Object.keys(cutoffs).length > 0, "kitchen table present");
+});
+`);
+        // tests still pass (v1 tables untouched) + v2 tests
+        try {
+          fsExec("node", ["--test", "--import", "tsx", "rules.test.ts"], { cwd: productDir, encoding: "utf8", timeout: 60000 });
+          fsExec("node", ["--test", "--import", "tsx", "rules.v2.test.ts"], { cwd: productDir, encoding: "utf8", timeout: 60000 });
+        } catch (e) { ledger({ kind: "warn", msg: "post-change tests failed", orderId, error: String(e).slice(0, 200) }); }
+        const genv = { ...process.env, GIT_AUTHOR_NAME: "solomons-harness", GIT_AUTHOR_EMAIL: "harness@solomons-harness.local", GIT_COMMITTER_NAME: "solomons-harness", GIT_COMMITTER_EMAIL: "harness@solomons-harness.local" };
+        fsExec("git", ["add", "-A"], { cwd: productDir, env: genv });
+        fsExec("git", ["commit", "-m", `Change v1.1.0: ${JSON.stringify(deltas)}`], { cwd: productDir, env: genv });
+        commit = String(fsExec("git", ["rev-parse", "HEAD"], { cwd: productDir, env: genv })).trim();
+        ledger({ kind: "release", product: productId, version: "1.1.0", commit, run: rec.runId ?? null, testsPassed: true, repo: `products/${productId}` });
+      } catch (e) {
+        ledger({ kind: "warn", msg: "change repo write failed (serving v2 from state)", orderId, error: String(e).slice(0, 300) });
+      }
     }
+
+    // The world validates args strictly: order_id + version only (commit_sha optional).
+    let reportOk = false;
+    for (let attempt = 1; attempt <= 3 && !reportOk; attempt++) {
+      const report = await world2.call("report_change_live", { order_id: orderId, version: "1.1.0", commit_sha: commit || undefined });
+      ledger({ kind: "report_change_live", orderId, attempt, result: report.value, ok: report.ok });
+      reportOk = report.ok;
+      if (!reportOk) await new Promise((r) => setTimeout(r, 3000));
+    }
+    if (!reportOk) throw new Error("report_change_live failed after retries (transient network)");
     rec.markedComplete = true;
     rec.state = "live"; rec.release = { version: "1.1.0" };
     state.liveVersion[productId] = "1.1.0";

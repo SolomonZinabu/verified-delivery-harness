@@ -104,6 +104,29 @@ async function main(): Promise<void> {
     srv.on("error", (e) => ledger({ kind: "warn", msg: "http front door unavailable (continuing on relay only)", error: String(e).slice(0, 200) }));
     srv.listen(port, () => ledger({ kind: "http", msg: "front door listening", port }));
   }
+  // Startup healing: a change order whose build failed on a transient
+  // network error is re-driven in-process (no new MCP handshake) so the
+  // client's change still goes live within its run.
+  const liveRunIds = new Set(
+    Object.values(state.orders).filter((o) => o.state === "live" && o.runId).map((o) => o.runId as string),
+  );
+  for (const rec of Object.values(state.orders)) {
+    if (rec.kind === "change" && rec.state === "failed" && rec.runId && liveRunIds.has(rec.runId) && rec.world) {
+      ledger({ kind: "warn", msg: "re-driving failed change order at startup", orderId: rec.orderId });
+      void (async () => {
+        try {
+          const { submitOrder } = await import("./factory.js");
+          await submitOrder({
+            order_id: rec.orderId, kind: "change", product_id: rec.productId,
+            client_name: rec.clientName, request_text: rec.requestText,
+            run_id: rec.runId, virtual_now: rec.virtualNow, world: rec.world,
+          });
+        } catch (e) {
+          ledger({ kind: "error", msg: "change re-drive failed", orderId: rec.orderId, error: String(e).slice(0, 300) });
+        }
+      })();
+    }
+  }
   ledger({ kind: "start", msg: `harness starting`, relayUrl: config.relayUrl, model: config.model });
   await runRelayLoop({ onItem: handleItem });
 }

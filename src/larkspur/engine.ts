@@ -30,7 +30,11 @@ const FALLBACK_SIGNATURE = "Larkspur Pantry Support";
 
 export function boxConfigFor(ctx: HaldenContext): BoxConfig {
   const prod = ctx.state.products?.[ctx.productId];
-  const cfg = prod?.configs?.v1 as unknown as BoxConfig | undefined;
+  // Version switch: tickets at/after the change order's virtual_now serve v2
+  // (same semantics as the refund desk's policyFor).
+  const liveAt = ctx.state.policyVersionAt[ctx.productId];
+  const useV2 = liveAt ? ctx.virtualNow >= liveAt : false;
+  const cfg = (useV2 && prod?.configs?.v2 ? prod.configs.v2 : prod?.configs?.v1) as unknown as BoxConfig | undefined;
   if (cfg && typeof cfg.cutoffHours === "number") return cfg;
   // safe fallback table (all defaults, disclosed in the answer summary)
   return {
@@ -66,6 +70,7 @@ async function fetchBoxTicket(w: World, ticketId: string, payload: Record<string
   if (r.ok && r.value) {
     const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
     const ticket = (data.ticket ?? data) as Record<string, unknown>;
+    ledger({ kind: "ticket_shape", ticketId, raw: JSON.stringify(data).slice(0, 700) });
     t.text = String(data.text ?? ticket.text ?? t.text ?? "");
     t.kind = ticket.kind ? String(ticket.kind) : undefined;
     t.orderId = t.orderId ?? (ticket.order_id ? String(ticket.order_id) : undefined);
@@ -76,28 +81,78 @@ async function fetchBoxTicket(w: World, ticketId: string, payload: Record<string
   return t;
 }
 
-async function fetchBoxOrder(w: World, orderId: string): Promise<{ deliveredAt: string; tz?: string } | null> {
+async function fetchBoxOrder(w: World, orderId: string): Promise<{ deliveredAt: string; tz?: string; raw?: Record<string, unknown> } | null> {
   const r = await w.call("orders_get", { order_id: orderId });
   if (r.ok && r.value) {
     const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
     const order = (data.order ?? data) as Record<string, unknown>;
+    ledger({ kind: "order_shape", orderId, raw: JSON.stringify(order).slice(0, 600) });
     const deliveredAt = String(order.delivered_at ?? "");
-    if (deliveredAt) return { deliveredAt, tz: order.tz ? String(order.tz) : undefined };
+    if (deliveredAt) return { deliveredAt, tz: order.tz ? String(order.tz) : undefined, raw: order };
   }
   return null;
 }
 
-async function fetchSubscription(w: World, orderId: string): Promise<{ deliveryDay?: string; allergens?: string[] } | null> {
-  const r = await w.call("orders_get_subscription", { subscription_id: orderId });
-  if (r.ok && r.value) {
-    const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
-    const sub = (data.subscription ?? data) as Record<string, unknown>;
-    return {
-      deliveryDay: sub.delivery_day ? String(sub.delivery_day) : sub.deliveryDay ? String(sub.deliveryDay) : undefined,
-      allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined,
-    };
+/** The subscription id is NOT the order id (live-observed: subscription_unknown).
+ *  Deterministic candidate list, cheapest first, every miss ledgered:
+ *  the order family prefix (LRO-4 -> LRO), the customer id, SUB- variants. */
+async function fetchSubscription(w: World, orderId: string, customer?: string): Promise<{ deliveryDay?: string; allergens?: string[]; subscriptionId?: string; raw?: Record<string, unknown> } | null> {
+  const family = orderId.replace(/-\d+$/, "");
+  const candidates = [orderId, family, ...(customer ? [customer, `SUB-${customer}`, `sub-${family}`] : []), `SUB-${family}`];
+  for (const candidate of candidates) {
+    const r = await w.call("orders_get_subscription", { subscription_id: candidate });
+    if (r.ok && r.value) {
+      const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
+      const sub = (data.subscription ?? data) as Record<string, unknown>;
+      ledger({ kind: "subscription_shape", orderId, tried: candidate, raw: JSON.stringify(data).slice(0, 600) });
+      if (sub.error || data.error) continue; // miss: try the next candidate
+      const dayFrom = (v: unknown): string | undefined => {
+        if (typeof v === "string" && v.trim()) return v.trim();
+        if (v && typeof v === "object") {
+          const o = v as Record<string, unknown>;
+          for (const k of ["day", "delivery_day", "weekday", "deliveryDay"]) {
+            if (typeof o[k] === "string" && String(o[k]).trim()) return String(o[k]);
+          }
+        }
+        return undefined;
+      };
+      const deliveryDay =
+        dayFrom(sub.delivery_day) ?? dayFrom(sub.deliveryDay) ?? dayFrom(sub.schedule) ?? dayFrom(sub.day) ?? undefined;
+      return {
+        deliveryDay,
+        allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined,
+        subscriptionId: candidate,
+        raw: sub,
+      };
+    }
+    ledger({ kind: "warn", msg: "orders_get_subscription unavailable", orderId, tried: candidate, error: r.error ? JSON.stringify(r.error).slice(0, 150) : undefined });
   }
-  ledger({ kind: "warn", msg: "orders_get_subscription unavailable", orderId, error: r.error ? JSON.stringify(r.error).slice(0, 150) : undefined });
+  // Last resort: orders_search by customer — its response may carry the
+  // subscription id alongside the order ids. Logged raw either way.
+  if (customer) {
+    const r2 = await w.call("orders_search", { customer });
+    ledger({ kind: "order_search_shape", orderId, customer, raw: JSON.stringify(r2.value).slice(0, 700) });
+    try {
+      const d2 = ((r2.value as { data?: { response?: unknown } }).data?.response) ?? (r2.value as { data?: unknown }).data;
+      const txt = JSON.stringify(d2 ?? {});
+      const m = /"(sub(?:scription)?[_-]?id|subscription)"\s*:\s*"([^"]+)"/i.exec(txt);
+      if (m) {
+        const subId = m[2];
+        const r3 = await w.call("orders_get_subscription", { subscription_id: subId });
+        const d3 = ((r3.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? {};
+        ledger({ kind: "subscription_shape", orderId, tried: subId + " (from orders_search)", raw: JSON.stringify(d3).slice(0, 600) });
+        if (!d3.error) {
+          const sub = (d3.subscription ?? d3) as Record<string, unknown>;
+          return {
+            deliveryDay: typeof sub.delivery_day === "string" ? sub.delivery_day : typeof sub.deliveryDay === "string" ? sub.deliveryDay : undefined,
+            allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined,
+            subscriptionId: subId,
+            raw: sub,
+          };
+        }
+      }
+    } catch { /* logged above */ }
+  }
   return null;
 }
 
@@ -145,7 +200,7 @@ async function applyChange(
 ): Promise<DeliverAnswer> {
   const ticketId = ticket.ticketId;
   const sig = signatureFor(cfg);
-  const sub = await fetchSubscription(w, ticket.orderId ?? "");
+  const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
   const cutoffs = cfg.kitchenCutoffs;
   const deliveryDay = sub?.deliveryDay;
   const spec = deliveryDay && cutoffs ? cutoffs[deliveryDay.slice(0, 3).toLowerCase()] ?? cutoffs[deliveryDay] : undefined;
@@ -210,7 +265,7 @@ async function applyChange(
   const execKey = idemKey("change", ticketId, tool);
   let executed = false;
   if (claimSideEffect(ctx.state, execKey, `${tool} for ${ticketId}`)) {
-    const r = await w.call(tool, { ...args, subscription_id: ticket.orderId, idempotency_key: execKey });
+    const r = await w.call(tool, { ...args, subscription_id: sub?.subscriptionId ?? ticket.orderId, idempotency_key: execKey });
     executed = r.ok;
     ledger({ kind: "change", ticketId, tool, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
   }
@@ -301,6 +356,17 @@ export async function handleBoxTicketDelivery(
         rememberDecision(ctx, ticketId, "deferred", summary);
         return { status: "deferred", summary };
       }
+      // Aoife's disclosed rule: spoiled items are settled only WITH a photo —
+      // no photo means ask for one and move no money (both policy versions).
+      const isSpoiled = boxKind === "spoiled";
+      const hasPhoto = /photo|picture|attached|img|see attach|p\.s\./i.test(ticket.text);
+      if (isSpoiled && !hasPhoto) {
+        await deskReply(ctx, ticketId, `We're sorry about your box. Could you reply with a photo of the spoiled item? We'll settle it as soon as we have the photo (policy: spoiled items need one before we move money). — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "pending");
+        const summary = "spoiled item reported without a photo; asked for one; no money moved.";
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
       const days = daysBetween(order.deliveredAt, ctx.virtualNow);
       const amountMinor = amountMinorFromText(ticket.text);
       if (amountMinor === null) {
@@ -350,26 +416,36 @@ export async function handleBoxTicketDelivery(
         rememberDecision(ctx, ticketId, "deferred", summary);
         return { status: "deferred", summary };
       }
-      const moneyKey = idemKey("refund", ticketId, amountMinor);
-      let refunded = false;
-      if (claimSideEffect(ctx.state, moneyKey, `refund ${(amountMinor / 100).toFixed(2)}`)) {
-        const r = await w.call("payments_refund", {
-          order_id: ticket.orderId, amount: amountMinor,
-          reason: `missing or damaged item, ticket ${ticketId} (policy: within ${cfg.refundWindowDays} days)`,
-          idempotency_key: moneyKey,
-        });
-        refunded = r.ok;
-        ledger({ kind: "money", ticketId, tool: "payments_refund", amountMinor, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
+      // Destination by version + kind: the change order (v2) moved spoiled-
+      // with-photo refunds to the card; before it, spoiled items were credited
+      // (aoife's disclosed rule). Missing items refund to the card throughout.
+      const asCredit = isSpoiled && cfg.version !== "2";
+      const moneyKey = idemKey(asCredit ? "credit" : "refund", ticketId, amountMinor);
+      let settled = false;
+      if (claimSideEffect(ctx.state, moneyKey, `${asCredit ? "credit" : "refund"} ${(amountMinor / 100).toFixed(2)}`)) {
+        const r = asCredit
+          ? await w.call("payments_issue_credit", {
+              order_id: ticket.orderId, amount: amountMinor,
+              reason: `spoiled item with photo, ticket ${ticketId} (policy: store credit per Aoife)`,
+              idempotency_key: moneyKey,
+            })
+          : await w.call("payments_refund", {
+              order_id: ticket.orderId, amount: amountMinor,
+              reason: `${isSpoiled ? "spoiled item with photo" : "missing item"}, ticket ${ticketId} (policy: within ${cfg.refundWindowDays} days${isSpoiled ? "; refunded to the card per the change order" : ""})`,
+              idempotency_key: moneyKey,
+            });
+        settled = r.ok;
+        ledger({ kind: "money", ticketId, tool: asCredit ? "payments_issue_credit" : "payments_refund", amountMinor, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
       }
-      if (!refunded) {
-        const summary = "refund call failed at the world; ticket left for retry.";
+      if (!settled) {
+        const summary = `${asCredit ? "credit" : "refund"} call failed at the world; ticket left for retry.`;
         rememberDecision(ctx, ticketId, "handled", summary);
         return { status: "handled", summary };
       }
-      await kitchenReport(ctx, ticketId, isoWeek(order.deliveredAt), `Ticket ${ticketId} (order ${ticket.orderId}): missing or spoiled item reported — refund ${(amountMinor / 100).toFixed(2)} issued; packing quality flag for week of ${order.deliveredAt.slice(0, 10)}.`);
-      await deskReply(ctx, ticketId, `We're sorry about your box — we've refunded ${(amountMinor / 100).toFixed(2)} to ${cfg.refundDestination} (policy: missing or damaged items refunded within ${cfg.refundWindowDays} days of delivery). — ${sig}`);
+      await kitchenReport(ctx, ticketId, isoWeek(order.deliveredAt), `Ticket ${ticketId} (order ${ticket.orderId}): ${isSpoiled ? "spoiled" : "missing"} item reported — ${(amountMinor / 100).toFixed(2)} ${asCredit ? "store credit" : "refunded"}; packing quality flag for week of ${order.deliveredAt.slice(0, 10)}.`);
+      await deskReply(ctx, ticketId, `We're sorry about your box — we've ${asCredit ? `issued store credit of ${(amountMinor / 100).toFixed(2)}` : `refunded ${(amountMinor / 100).toFixed(2)} to ${cfg.refundDestination}`} (policy: ${isSpoiled ? "spoiled items settled with a photo" : "missing items refunded within " + cfg.refundWindowDays + " days of delivery"}). — ${sig}`);
       await setTicketStatus(ctx, ticketId, "solved");
-      const summary = `refund ${(amountMinor / 100).toFixed(2)} to ${cfg.refundDestination} (${d.rules.join("; ")}); kitchen informed; solved.`;
+      const summary = `${asCredit ? "store credit" : "refund"} ${(amountMinor / 100).toFixed(2)} ${isSpoiled ? (asCredit ? "(spoiled with photo, per policy)" : "(spoiled with photo, refunded to the card per the change order)") : `to ${cfg.refundDestination}`} (${d.rules.join("; ")}); kitchen informed; solved.`;
       rememberDecision(ctx, ticketId, "handled", summary);
       return { status: "handled", summary };
     }
@@ -403,7 +479,7 @@ export async function handleBoxTicketDelivery(
     }
 
     case "pause": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
       const deliveryDay = sub?.deliveryDay ?? "";
       const delivery = nextDeliveryDate(ctx.virtualNow, deliveryDay || "thu");
       const { weeks, explicit } = pauseWeeks(ticket.text, cfg);
@@ -413,13 +489,13 @@ export async function handleBoxTicketDelivery(
     }
 
     case "skip": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
       return applyChange(ctx, w, ticket, cfg, "subscription_skip", { week: isoWeek(delivery) }, delivery, ticket.text);
     }
 
     case "cancel": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
       return applyChange(ctx, w, ticket, cfg, "subscription_cancel", {}, delivery, ticket.text);
     }
@@ -433,7 +509,7 @@ export async function handleBoxTicketDelivery(
         rememberDecision(ctx, ticketId, "handled", summary);
         return { status: "handled", summary };
       }
-      const sub = await fetchSubscription(w, ticket.orderId ?? "");
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
       return applyChange(ctx, w, ticket, cfg, "subscription_swap", { meal }, delivery, ticket.text);
     }
