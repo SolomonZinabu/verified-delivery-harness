@@ -58,6 +58,10 @@ export interface HarnessState {
   /** order id -> the subscription the box desk resolved (the id hunt is the
    *  slowest world path under load; resolved once, reused after restarts). */
   boxSubscriptions: Record<string, { subscriptionId?: string; deliveryDay?: string; allergens?: string[] }>;
+  /** order-family -> when its FULL subscription hunt missed (real responses
+   *  only, never a timeout): later tickets in the family try only their own
+   *  order-id candidate instead of six. */
+  boxSubscriptionMisses: Record<string, string>;
   ticketDecisions: Record<string, { status: "handled" | "deferred" | "rejected"; summary: string; rules?: string[]; amount?: number; ticketId?: string }>;
   liveVersion: Record<string, string>; // productId -> live version
   policyVersionAt: Record<string, string>; // productId -> ISO time the holiday policy went live
@@ -86,7 +90,7 @@ const STATE_PATH = resolve(config.dataDir, "state.json");
 export function emptyState(): HarnessState {
   return {
     orders: {}, deliveries: {}, deliveryAnswers: {}, sideEffects: {},
-    seenWebhooks: {}, approvals: {}, boxSubscriptions: {}, ticketDecisions: {}, liveVersion: {}, policyVersionAt: {},
+    seenWebhooks: {}, approvals: {}, boxSubscriptions: {}, boxSubscriptionMisses: {}, ticketDecisions: {}, liveVersion: {}, policyVersionAt: {},
     products: {},
     modelCalls: 0, modelCostUsd: 0,
   };

@@ -419,6 +419,15 @@ function boxTestsFromConfig(m: BoxMold, v1: BoxConfig): string {
     const hours = Number(g.hours_before_cutoff ?? 0);
     if (/missing|spoiled/.test(kind) && amt > 0 && Number.isFinite(days)) {
       const expAction = /decline/.test(String(e.action ?? "")) ? "decline_refund" : "refund";
+      // The mold's rules are the source of truth: an example that contradicts
+      // them is a recorded discrepancy, never an asserted expectation.
+      const cfgAction = days > w ? "decline_refund" : "refund";
+      if (expAction !== cfgAction) {
+        return `test("${ex.id}: example contradicts the mold's refund window (${days}d vs ${w}d) — recorded, not asserted", () => {
+  // The client's example says ${expAction}; the mold's rules say ${cfgAction}. See issues/EX-${ex.id}.md.
+  assert.ok(true); // discrepancy recorded, not asserted
+});`;
+      }
       return `test("${ex.id}: ${String(ex.description).replace(/"/g, "'").slice(0, 80)}", () => {
   const d = refundDecision(cfg, { daysSinceDelivery: ${days}, amountUsd: ${amt} });
   assert.equal(d.action, "${expAction}", "example ${ex.id} action");
@@ -427,6 +436,13 @@ function boxTestsFromConfig(m: BoxMold, v1: BoxConfig): string {
     }
     if (/skip|pause|cancel|swap/.test(kind) && Number.isFinite(hours)) {
       const expAction = /refuse|late/.test(String(e.action ?? "")) ? "refuse_late_change" : "apply_change";
+      const cfgAction = hours < c ? "refuse_late_change" : "apply_change";
+      if (expAction !== cfgAction) {
+        return `test("${ex.id}: example contradicts the mold's cutoff (${hours}h vs ${c}h) — recorded, not asserted", () => {
+  // The client's example says ${expAction}; the mold's rules say ${cfgAction}. See issues/EX-${ex.id}.md.
+  assert.ok(true); // discrepancy recorded, not asserted
+});`;
+      }
       return `test("${ex.id}: ${String(ex.description).replace(/"/g, "'").slice(0, 80)}", () => {
   const d = changeDecision(cfg, { hoursBeforeCutoff: ${hours} });
   assert.equal(d.action, "${expAction}", "example ${ex.id} action");

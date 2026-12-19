@@ -117,10 +117,21 @@ async function fetchSubscription(ctx: HaldenContext, w: World, orderId: string, 
         .replace(/\{customer\}/gi, customer ?? ""),
     );
   }
-  const candidates = [...new Set([...tmpl, orderId, family, ...(customer ? [customer, `SUB-${customer}`, `sub-${family}`] : []), `SUB-${family}`])];
+  // A full miss for this order family is cached (real responses only): later
+  // tickets in the family try only their own order-id candidate — the other
+  // forms are proven misses — cutting the hunt from ~6 world calls to 1.
+  const familyMissAt = tmpl.length === 0 ? ctx.state.boxSubscriptionMisses[family] : undefined;
+  if (familyMissAt) {
+    ledger({ kind: "subscription_family_miss", orderId, family, missedAt: familyMissAt, note: "hunting the order-id candidate only" });
+  }
+  const candidates = familyMissAt
+    ? [orderId]
+    : [...new Set([...tmpl, orderId, family, ...(customer ? [customer, `SUB-${customer}`, `sub-${family}`] : []), `SUB-${family}`])];
+  let sawRealResponse = false;
   for (const candidate of candidates) {
     const r = await w.call("orders_get_subscription", { subscription_id: candidate });
     if (r.ok && r.value) {
+      sawRealResponse = true;
       const data = ((r.value as { data?: { response?: Record<string, unknown> } }).data?.response) ?? (r.value as { data?: Record<string, unknown> }).data ?? {};
       const sub = (data.subscription ?? data) as Record<string, unknown>;
       ledger({ kind: "subscription_shape", orderId, tried: candidate, raw: JSON.stringify(data).slice(0, 600) });
@@ -154,6 +165,7 @@ async function fetchSubscription(ctx: HaldenContext, w: World, orderId: string, 
   // subscription id alongside the order ids. Logged raw either way.
   if (customer) {
     const r2 = await w.call("orders_search", { customer });
+    if (r2.ok) sawRealResponse = true;
     ledger({ kind: "order_search_shape", orderId, customer, raw: JSON.stringify(r2.value).slice(0, 700) });
     try {
       const d2 = ((r2.value as { data?: { response?: unknown } }).data?.response) ?? (r2.value as { data?: unknown }).data;
@@ -178,6 +190,14 @@ async function fetchSubscription(ctx: HaldenContext, w: World, orderId: string, 
         }
       }
     } catch { /* logged above */ }
+  }
+  // Record the family-level miss so later tickets in this family hunt one
+  // candidate instead of six. Never recorded on timeouts alone — only when
+  // the world actually answered.
+  if (tmpl.length === 0 && sawRealResponse && orderId) {
+    ctx.state.boxSubscriptionMisses[family] = new Date().toISOString();
+    saveState(ctx.state);
+    ledger({ kind: "subscription_family_miss_recorded", orderId, family });
   }
   return null;
 }
@@ -267,7 +287,8 @@ async function applyChange(
         reason: `Box change on ${ticket.orderId ?? ""}: ${tool} ${JSON.stringify(args)} (ticket ${ticketId})`,
         idempotency_key: apKey,
       });
-      approvalId = extractId(r.value) ?? apKey;
+      const realId = extractId(r.value);
+      approvalId = realId ?? apKey;
       ctx.state.approvals[ticketId] = {
         approvalId: approvalId ?? apKey, amount: 0,
         order_id: ticket.orderId, reason: `box change ${tool}`,
@@ -282,6 +303,7 @@ async function applyChange(
       };
       saveState(ctx.state);
       ledger({ kind: "approval_requested", ticketId, approvalId: approvalId ?? apKey, tool, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
+      if (r.ok && realId) scheduleApprovalPoll(ctx, w, ticketId, realId);
     }
     await deskReply(ctx, ticketId, `Thank you — your change request is in and queued for team approval; we'll confirm here shortly. — ${sig}`);
     await setTicketStatus(ctx, ticketId, "open");
@@ -313,7 +335,38 @@ async function applyChange(
 
 // ---------- delivery entry point ----------
 
+// One ticket, one processing at a time: the relay redelivers items whose
+// replies were lost in disconnect windows, and a duplicate processed
+// CONCURRENTLY can be answered twice, differently (the 19 Dec run's
+// consistency misses). Re-entries await the in-flight answer and return it
+// verbatim — the same decision, no new side effects.
+const ticketInFlight = new Map<string, Promise<DeliverAnswer>>();
+
 export async function handleBoxTicketDelivery(
+  ctx: HaldenContext,
+  kind: string,
+  payload: Record<string, unknown>,
+): Promise<DeliverAnswer> {
+  const ticketId = String(
+    (payload.ticket as Record<string, unknown> | undefined)?.ticket_id
+    ?? payload.ticket_id ?? payload.id ?? payload.request_id ?? "unknown-ticket",
+  );
+  const existing = ticketInFlight.get(ticketId);
+  if (existing) {
+    const answer = await existing;
+    ledger({ kind: "ticket_repeat", ticketId, note: "concurrent duplicate awaited the in-flight answer" });
+    return answer;
+  }
+  const processing = handleBoxTicketDeliveryInner(ctx, kind, payload);
+  ticketInFlight.set(ticketId, processing);
+  try {
+    return await processing;
+  } finally {
+    ticketInFlight.delete(ticketId);
+  }
+}
+
+async function handleBoxTicketDeliveryInner(
   ctx: HaldenContext,
   kind: string,
   payload: Record<string, unknown>,
@@ -430,7 +483,8 @@ export async function handleBoxTicketDelivery(
             reason: `Refund of ${(amountMinor / 100).toFixed(2)} for ticket ${ticketId}, order ${ticket.orderId} (above the ${cfg.approvalLimitUsd.toFixed(0)} approval limit)`,
             idempotency_key: apKey,
           });
-          approvalId = extractId(r.value) ?? apKey;
+          const realId = extractId(r.value);
+          approvalId = realId ?? apKey;
           ctx.state.approvals[ticketId] = {
             approvalId: approvalId ?? apKey, amount: amountMinor,
             order_id: ticket.orderId, reason: `refund above limit, ticket ${ticketId}`,
@@ -448,6 +502,7 @@ export async function handleBoxTicketDelivery(
           };
           saveState(ctx.state);
           ledger({ kind: "approval_requested", ticketId, approvalId: approvalId ?? apKey, amountMinor, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
+          if (r.ok && realId) scheduleApprovalPoll(ctx, w, ticketId, realId);
         }
         await deskReply(ctx, ticketId, `Thank you for reporting this — your refund of ${(amountMinor / 100).toFixed(2)} is queued for team approval and we'll confirm here shortly. — ${sig}`);
         await setTicketStatus(ctx, ticketId, "open");
@@ -582,6 +637,76 @@ function findTicketForApproval(ctx: HaldenContext, d: Record<string, unknown>): 
   return undefined;
 }
 
+/** Execute an approval decision exactly once (keyed by approval id + decision):
+ *  the pending world call, kitchen report, reply, status. Shared by the
+ *  approval.decided webhook and the teamchat_get_approval poller — whichever
+ *  fires first wins, the other no-ops on the same idempotency key. */
+async function settleApproval(ctx: HaldenContext, ticketId: string, decisionStr: string, approvalId: string, via = "webhook"): Promise<DeliverAnswer> {
+  const seenKey = idemKey("approval-decided", approvalId, decisionStr);
+  if (!claimSideEffect(ctx.state, seenKey, "approval decided handled")) {
+    return { status: "handled", summary: "duplicate approval event: already handled" };
+  }
+  const ap = ctx.state.approvals[ticketId];
+  ledger({ kind: "approval_decided", ticketId, decision: decisionStr, approvalId, via });
+  if (decisionStr === "approved" && ap?.pendingAction) {
+    const pa = ap.pendingAction;
+    const execKey = idemKey("approved", ticketId, pa.tool);
+    let ok = true;
+    if (claimSideEffect(ctx.state, execKey, `${pa.tool} after approval`)) {
+      const r = await ctx.appWorld.call(pa.tool, { ...pa.args, idempotency_key: execKey });
+      ok = r.ok;
+      ledger({ kind: "change", ticketId, tool: pa.tool, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
+    }
+    if (pa.kitchenWeek) {
+      await kitchenReport(ctx, ticketId, pa.kitchenWeek, `Ticket ${ticketId}: approved ${pa.tool} ${JSON.stringify(pa.args)} — packing for week ${pa.kitchenWeek} affected.`);
+    }
+    await deskReply(ctx, ticketId, pa.replyApproved);
+    await setTicketStatus(ctx, ticketId, "solved");
+    const summary = `approval approved; ${pa.tool} executed${ok ? "" : " (world call failed; ledgered)"}; solved.`;
+    ctx.state.ticketDecisions[ticketId] = { status: "handled", summary };
+    saveState(ctx.state);
+    return { status: "handled", summary };
+  }
+  if (decisionStr === "rejected") {
+    const reply = ap?.pendingAction?.replyRejected ?? `We're sorry — your request was not approved this time. Reply here and a person will follow up. — ${signatureFor(boxConfigFor(ctx))}`;
+    await deskReply(ctx, ticketId, reply);
+    await setTicketStatus(ctx, ticketId, "solved");
+    const summary = "approval rejected; customer informed; solved.";
+    ctx.state.ticketDecisions[ticketId] = { status: "handled", summary };
+    saveState(ctx.state);
+    return { status: "handled", summary };
+  }
+  return { status: "handled", summary: `approval event: ${decisionStr}` };
+}
+
+/** The 19 Dec run: not one approval.decided webhook fired — the box world
+ *  exposes teamchat_get_approval instead. Poll it a few times after
+ *  requesting; a decision settles through the same exactly-once path. */
+function scheduleApprovalPoll(ctx: HaldenContext, w: World, ticketId: string, approvalId: string): void {
+  if (!approvalId || !w.hasTool("teamchat_get_approval")) return;
+  const delays = [15000, 45000, 105000];
+  let i = 0;
+  const tick = async (): Promise<void> => {
+    try {
+      const r = await w.call("teamchat_get_approval", { approval_id: approvalId });
+      const s = r.ok && r.value ? JSON.stringify(r.value).toLowerCase() : "";
+      const decision = /"approved"/.test(s) ? "approved" : /"rejected"/.test(s) ? "rejected" : "";
+      if (decision) {
+        ledger({ kind: "approval_polled", ticketId, approvalId, decision, via: "poll" });
+        await settleApproval(ctx, ticketId, decision, approvalId, "poll");
+        return;
+      }
+    } catch (e) {
+      ledger({ kind: "warn", msg: "approval poll error", ticketId, approvalId, error: String(e).slice(0, 150) });
+    }
+    if (i < delays.length) {
+      const delay = delays[i++];
+      setTimeout(() => void tick(), delay);
+    }
+  };
+  setTimeout(() => void tick(), delays[i++]);
+}
+
 /** Webhooks for the box desk: approval.decided executes the pending action
  *  (subscription change or refund), kitchen report included; anything else is
  *  acknowledged. Duplicate events are no-ops. */
@@ -594,41 +719,7 @@ export async function handleBoxWebhook(ctx: HaldenContext, data: Record<string, 
     const ticketId = findTicketForApproval(ctx, d);
     const decisionStr = String(d.decision ?? "");
     if (!ticketId) return { status: "handled", summary: "approval event with no matching ticket" };
-    const seenKey = idemKey("approval-decided", String(d.approval_id ?? d.approvalId ?? ticketId), decisionStr);
-    if (!claimSideEffect(ctx.state, seenKey, "approval decided handled")) {
-      return { status: "handled", summary: "duplicate approval event: already handled" };
-    }
-    const ap = ctx.state.approvals[ticketId];
-    ledger({ kind: "approval_decided", ticketId, decision: decisionStr, approvalId: d.approval_id ?? d.approvalId });
-    if (decisionStr === "approved" && ap?.pendingAction) {
-      const pa = ap.pendingAction;
-      const execKey = idemKey("approved", ticketId, pa.tool);
-      let ok = true;
-      if (claimSideEffect(ctx.state, execKey, `${pa.tool} after approval`)) {
-        const r = await ctx.appWorld.call(pa.tool, { ...pa.args, idempotency_key: execKey });
-        ok = r.ok;
-        ledger({ kind: "change", ticketId, tool: pa.tool, ok: r.ok, result: JSON.stringify(r.value).slice(0, 250), error: r.error ? JSON.stringify(r.error).slice(0, 250) : undefined });
-      }
-      if (pa.kitchenWeek) {
-        await kitchenReport(ctx, ticketId, pa.kitchenWeek, `Ticket ${ticketId}: approved ${pa.tool} ${JSON.stringify(pa.args)} — packing for week ${pa.kitchenWeek} affected.`);
-      }
-      await deskReply(ctx, ticketId, pa.replyApproved);
-      await setTicketStatus(ctx, ticketId, "solved");
-      const summary = `approval approved; ${pa.tool} executed${ok ? "" : " (world call failed; ledgered)"}; solved.`;
-      ctx.state.ticketDecisions[ticketId] = { status: "handled", summary };
-      saveState(ctx.state);
-      return { status: "handled", summary };
-    }
-    if (decisionStr === "rejected") {
-      const reply = ap?.pendingAction?.replyRejected ?? `We're sorry — your request was not approved this time. Reply here and a person will follow up. — ${signatureFor(boxConfigFor(ctx))}`;
-      await deskReply(ctx, ticketId, reply);
-      await setTicketStatus(ctx, ticketId, "solved");
-      const summary = "approval rejected; customer informed; solved.";
-      ctx.state.ticketDecisions[ticketId] = { status: "handled", summary };
-      saveState(ctx.state);
-      return { status: "handled", summary };
-    }
-    return { status: "handled", summary: `approval event: ${decisionStr}` };
+    return settleApproval(ctx, ticketId, decisionStr, String(d.approval_id ?? d.approvalId ?? ticketId));
   }
 
   if (type === "refund.settled") {

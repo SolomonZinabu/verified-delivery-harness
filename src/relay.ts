@@ -51,6 +51,37 @@ function withPollWatchdog<T>(p: Promise<T>, ms: number, onHang: () => Promise<vo
   return Promise.race([p, timeout]).finally(() => { if (timer) clearTimeout(timer); });
 }
 
+/** The live relay connection, updated on every reconnect. */
+let currentClient: Client | null = null;
+
+/** Answer an inbox item on the CURRENT connection, retrying through
+ *  reconnects with backoff. In the 19 Dec storm the loop reconnected under
+ *  in-flight handlers and their one-shot replies died with the old client —
+ *  dozens of answered items timed out that way. Auth failures and gone
+ *  messages are terminal (the run has ended; retrying cannot help). */
+async function replyWithRetry(messageId: string | undefined, reply: { output?: unknown; error?: unknown }): Promise<void> {
+  const delays = [500, 1000, 2000, 4000, 8000, 15000, 30000, 30000, 30000, 30000];
+  for (let i = 0; i <= delays.length; i++) {
+    const c = currentClient;
+    if (c) {
+      try {
+        await c.callTool({ name: "endpoint_reply", arguments: { message_id: messageId, ...reply } });
+        ledger({ kind: "relay_reply", messageId, attempts: i + 1, reply });
+        return;
+      } catch (e) {
+        const msg = String(e);
+        if (/401|403|unauthorized|invalid.*key|unknown message|not found|expired/i.test(msg)) {
+          ledger({ kind: "error", msg: "reply terminal (run closed or message gone)", messageId, error: msg.slice(0, 200) });
+          return;
+        }
+        ledger({ kind: "warn", msg: "endpoint_reply failed; retrying on the live connection", messageId, attempt: i + 1, error: msg.slice(0, 200) });
+      }
+    }
+    if (i < delays.length) await new Promise((r) => setTimeout(r, delays[i]));
+  }
+  ledger({ kind: "error", msg: "reply abandoned after retries", messageId });
+}
+
 /** Main relay loop. Reconnects on transport errors and wedged polls; exits only on fatal auth errors. */
 export async function runRelayLoop(handlers: RelayHandlers): Promise<never> {
   const WAIT_S = 20;
@@ -58,6 +89,7 @@ export async function runRelayLoop(handlers: RelayHandlers): Promise<never> {
     let client: Client;
     try {
       client = await connectRelay();
+      currentClient = client;
       ledger({ kind: "relay", msg: "connected to relay" });
     } catch (e) {
       const msg = String(e);
@@ -100,6 +132,8 @@ export async function runRelayLoop(handlers: RelayHandlers): Promise<never> {
         }
 
         const itemToHandle = item as RelayItem;
+        // The handler runs detached; the reply retries against the CURRENT
+        // connection so a mid-handler reconnect never drops a finished answer.
         void (async () => {
           let reply: { output?: unknown; error?: unknown };
           try {
@@ -108,19 +142,12 @@ export async function runRelayLoop(handlers: RelayHandlers): Promise<never> {
             ledger({ kind: "error", msg: "handler threw", messageId, error: String(e).slice(0, 500) });
             reply = { error: { message: String(e).slice(0, 500) } };
           }
-          try {
-            await client.callTool({
-              name: "endpoint_reply",
-              arguments: { message_id: messageId, ...reply },
-            });
-            ledger({ kind: "relay_reply", messageId, reply });
-          } catch (e) {
-            ledger({ kind: "error", msg: "reply failed", messageId, error: String(e).slice(0, 300) });
-          }
+          await replyWithRetry(messageId, reply);
         })();
       }
     } catch (e) {
       ledger({ kind: "warn", msg: "relay loop dropped; reconnecting in 3s", error: String(e).slice(0, 300) });
+      if (currentClient === client) currentClient = null;
       try { await client.close(); } catch { /* already dead */ }
       await new Promise((r) => setTimeout(r, 3000));
     }
