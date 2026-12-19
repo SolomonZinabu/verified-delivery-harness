@@ -231,6 +231,15 @@ export function moldToBoxConfigs(mold: BoxMold, kitchen?: { cutoffs?: Record<str
     if (!Number.isFinite(n)) throw new Error(`box mold field ${field} is not a number: ${String(v)}`);
     return n;
   };
+  // A not-disclosed approval limit must be the declared fallback (250), never
+  // the model's stray 0 (observed live 19 Dec: a 0 limit made every refund
+  // approval-bound). Disclosed values pass through untouched.
+  const rawLimit = num(r.approval_limit_usd.value, "approval_limit_usd");
+  const limitIsDefault = (r.approval_limit_usd.source?.kind ?? "default") === "default";
+  const approvalLimitUsd = limitIsDefault && rawLimit <= 0 ? 250 : rawLimit;
+  if (approvalLimitUsd !== rawLimit) {
+    ledger({ kind: "warn", msg: "mold approval_limit_usd not disclosed and nonsensical (<=0); applied the declared fallback 250", raw: rawLimit });
+  }
   const v1: BoxConfig = {
     version: "1",
     cutoffHours: num(r.change_cutoff_hours.value, "change_cutoff_hours"),
@@ -238,7 +247,7 @@ export function moldToBoxConfigs(mold: BoxMold, kitchen?: { cutoffs?: Record<str
     refundDestination: String(r.refund_destination.value),
     lateChangePolicy: String(r.late_change_policy.value),
     approvalChannel: String(r.approval_channel.value),
-    approvalLimitUsd: num(r.approval_limit_usd.value, "approval_limit_usd"),
+    approvalLimitUsd,
     changesNeedApproval: Boolean(r.changes_need_approval.value),
     pauseDefaultWeeks: num(r.pause_default_weeks.value, "pause_default_weeks"),
     escalateTriggers: Array.isArray(r.escalate_triggers.value) ? r.escalate_triggers.value.map(String) : [],

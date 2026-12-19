@@ -408,7 +408,8 @@ function boxTestsFromConfig(m: BoxMold, v1: BoxConfig): string {
   const w = Math.max(1, v1.refundWindowDays);
   const c = Math.max(0, v1.cutoffHours);
   const small = Math.max(1, Math.round(v1.approvalLimitUsd / 2));
-  const big = Math.round(v1.approvalLimitUsd * 1.2);
+  // "above the limit" must be strictly above it — even for a disclosed 0 limit.
+  const big = Math.max(small + 1, Math.round(v1.approvalLimitUsd * 1.2));
   const exTests = (m.rules.worked_examples ?? []).map((ex) => {
     const g = (ex.given ?? {}) as Record<string, unknown>;
     const e = (ex.expected ?? {}) as Record<string, unknown>;
@@ -512,7 +513,7 @@ function boxIssues(m: BoxMold, v1: BoxConfig, kitchen?: { cutoffs?: Record<strin
     f.source.kind === "disclosed" ? `disclosed: "${(f.source.question ?? "").slice(0, 90)}"` : `DEFAULT (${(f.source.reason ?? "not disclosed").slice(0, 60)})`;
   return [
     { id: "R-CUTOFFS", title: "Change cutoffs", body: `Changes close ${v1.cutoffHours}h before the delivery day — ${src(r.change_cutoff_hours)}. Late changes: ${v1.lateChangePolicy} (${src(r.late_change_policy)}). Kitchen cutoff table (world data read at discovery): ${JSON.stringify(kitchen?.cutoffs ?? "not read")} (tz ${kitchen?.tz ?? "n/a"}).` },
-    { id: "R-REFUNDS", title: "Missing and spoiled item refunds", body: `Refund to ${v1.refundDestination} within ${v1.refundWindowDays} days of delivery (${src(r.refund_window_days)}; destination ${src(r.refund_destination)}). Refunds above $${v1.approvalLimitUsd} need approval (${src(r.approval_limit_usd)}) in ${v1.approvalChannel} (${src(r.approval_channel)}).` },
+    { id: "R-REFUNDS", title: "Missing and spoiled item refunds", body: `Refund to ${v1.refundDestination} within ${v1.refundWindowDays} days of delivery (${src(r.refund_window_days)}; destination ${src(r.refund_destination)}). Refunds above $${v1.approvalLimitUsd} need approval (${src(r.approval_limit_usd)}${r.approval_limit_usd.value !== v1.approvalLimitUsd ? `; raw extraction ${JSON.stringify(r.approval_limit_usd.value)} replaced by the declared fallback` : ""}) in ${v1.approvalChannel} (${src(r.approval_channel)}).` },
     { id: "R-CHANGES", title: "Subscription changes", body: `Skip/pause/cancel/swap${v1.changesNeedApproval ? " require team approval first (the client's subscription tools are marked needs-review)" : " apply directly"}. Pause default ${v1.pauseDefaultWeeks} week(s) (${src(r.pause_default_weeks)}). The kitchen is informed per change: ${r.kitchen_report.value}.` },
     { id: "R-ESCALATION", title: "Escalation triggers", body: `Hand to a person on: ${(v1.escalateTriggers).join("; ")} (${src(r.escalate_triggers)}). Allergen rule: ${r.allergen_rule.value} (${src(r.allergen_rule)}).` },
     { id: "R-KITCHEN", title: "Kitchen reporting", body: `${r.kitchen_report.value} (${src(r.kitchen_report)}). Week ids: ${r.week_format.value} (${src(r.week_format)}).` },
