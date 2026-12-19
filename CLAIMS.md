@@ -36,10 +36,12 @@ status posts for that evening.
    the mold (`src/mold.ts`, `src/boxmold.ts`, `src/model.ts` — the budget
    kill switch guards them). Confidence: **HIGH**.
 4. **The examiner gate blocks broken rules — both desks.** Evidence:
-   `checks/halden-trail/GATE-RECORDS.md` — 13 checks, 6/6 planted mutants;
-   and the box gate in run `01a28f60`'s ledger: 11 checks, 6/6 box mutants
-   caught at 17:40:09 and again at the v1.1.0 release. Confidence: **HIGH**
-   on the records, **MEDIUM** on independence (gap 1).
+   `gates/halden-trail/GATE-RECORDS.md` (13 checks, 6/6 planted mutants)
+   and `gates/larkspur-order-1/GATE-RECORDS.md` (11 checks, 6/6 box
+   mutants caught at the finals run's v1.0.0 and v1.1.0 gates), exported
+   verbatim from the examiner's separate repositories (`checks/<product>/`,
+   own git identity — the separation is enforced by test, see gap 1).
+   Confidence: **HIGH** on the records, **MEDIUM** on independence (gap 1).
 5. **Cost per delivery served is $0.000006** (RESULTS.md, generated: the 61
    serving reads cost $0.004925 over 839 delivered requests; per-request
    records in `deliveries/`). The finals run itself served 307 deliveries

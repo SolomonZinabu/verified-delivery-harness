@@ -1,0 +1,435 @@
+{
+  "generated_at": "2026-12-17T17:06:43.347Z",
+  "source": "mold.json",
+  "cases": [
+    {
+      "id": "C1",
+      "rule": "v1",
+      "description": "base window 30 days",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 110,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C2",
+      "rule": "v1",
+      "description": "late return 31 days",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 31,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "store_credit",
+        "amount": 90,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C3",
+      "rule": "v1",
+      "description": "late return 60 days",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 60,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "store_credit",
+        "amount": 90,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C4",
+      "rule": "v1",
+      "description": "defect window 365 days",
+      "given": {
+        "delivery_date": "2025-11-15",
+        "days_since_delivery": 365,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "defective",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 110,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C5",
+      "rule": "v1",
+      "description": "defect after 365 days",
+      "given": {
+        "delivery_date": "2025-11-15",
+        "days_since_delivery": 366,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "defective",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": false
+    },
+    {
+      "id": "C6",
+      "rule": "v1",
+      "description": "incomplete deduction",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "worn",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "store_credit",
+        "amount": 90,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C7",
+      "rule": "v1",
+      "description": "approval limit 250",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30,
+        "price_paid_usd": 300,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 310,
+        "needs_approval": true
+      },
+      "money": true
+    },
+    {
+      "id": "C8",
+      "rule": "v1",
+      "description": "approval limit 250",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30,
+        "price_paid_usd": 250,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 260,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C9",
+      "rule": "v2",
+      "description": "holiday window 45 days",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 45,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 110,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C10",
+      "rule": "v2",
+      "description": "holiday window 45 days",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 46,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "store_credit",
+        "amount": 90,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C11",
+      "rule": "v2",
+      "description": "late credit bonus 10%",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 31,
+        "price_paid_usd": 100,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "store_credit",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "store_credit",
+        "amount": 99,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C12",
+      "rule": "v2",
+      "description": "approval limit 150",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30,
+        "price_paid_usd": 200,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 210,
+        "needs_approval": true
+      },
+      "money": true
+    },
+    {
+      "id": "C13",
+      "rule": "v2",
+      "description": "approval limit 150",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30,
+        "price_paid_usd": 150,
+        "shipping_fee_usd": 10,
+        "condition": "unused",
+        "intent": "refund",
+        "extra": "",
+        "final_sale": false,
+        "gift": false,
+        "injury": false,
+        "missing_parts": false,
+        "returns_90": 0,
+        "replacement_declined": false,
+        "kit": {
+          "kit_price": 0,
+          "part_list": [],
+          "sum_list": []
+        }
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 160,
+        "needs_approval": false
+      },
+      "money": true
+    }
+  ],
+  "bugs": [
+    {
+      "id": "BUG-LABEL-FEE",
+      "label": "label fee $8 dropped to $0 (refunds overpay)"
+    },
+    {
+      "id": "BUG-WINDOW-SHORT",
+      "label": "full-refund window 30 days cut to 20 (lawful refunds declined)"
+    },
+    {
+      "id": "BUG-NO-APPROVAL",
+      "label": "approval limit raised to $100000 (approval rule removed)"
+    },
+    {
+      "id": "BUG-NO-DEDUCTION",
+      "label": "missing-parts deduction 15% removed"
+    },
+    {
+      "id": "BUG-LATE-WINDOW-CLOSED",
+      "label": "late-return window closed at 30 days"
+    },
+    {
+      "id": "BUG-DEFECT-SHORT",
+      "label": "defect coverage 365 days cut to 30"
+    }
+  ]
+}

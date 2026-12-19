@@ -60,7 +60,11 @@ independently.
 ## Where the checks live, and how builders are kept from them
 
 `checks/<product>/` is a **separate git repository** authored by
-`examiner-agent`, not imported by the build path. The examiner derives its own
+`examiner-agent`, not imported by the build path. Because grading reads the
+harness repository, the exporter copies the examiner's records —
+`GATE-RECORDS.md`, `cases.json`, `run.mjs` — verbatim into
+`gates/<product>/` in this repository; the separate repos (own identity,
+own history) stay on disk. The examiner derives its own
 boundary cases from the rules (not from the builder's tests), runs them
 against an **independent reference implementation** of the mold's arithmetic
 (differential testing), runs money cases twice (decision determinism), and

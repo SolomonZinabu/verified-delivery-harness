@@ -154,6 +154,21 @@ export async function runExport(): Promise<void> {
   for (const [product, list] of stageEvents) {
     writeFileSync(`ledger/${product}.jsonl`, list.map((e) => JSON.stringify(e)).join("\n") + "\n");
   }
+
+  // ---------- gates/: the examiner's records, visible in THIS repo ----------
+  // The checks live in separate repositories (checks/<product>/, own git
+  // identity, gitignored here to preserve independence). Grading reads this
+  // repository, so the exporter copies the examiner's records verbatim into
+  // gates/<product>/ — nothing hand-edited, re-run after every gate.
+  mkdirSync("gates", { recursive: true });
+  for (const product of [...stageEvents.keys()]) {
+    for (const f of ["GATE-RECORDS.md", "cases.json", "run.mjs"]) {
+      const src = resolve("checks", product, f);
+      if (!existsSync(src)) continue;
+      mkdirSync(resolve("gates", product), { recursive: true });
+      writeFileSync(resolve("gates", product, f), readFileSync(src, "utf8"));
+    }
+  }
     convoFiles++;
   }
 
