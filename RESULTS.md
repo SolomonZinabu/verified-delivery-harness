@@ -1,27 +1,28 @@
 # RESULTS
 
-Generated 2026-12-18T10:59:40.148Z by `src/results.ts` from
+Generated 2026-12-19T19:05:43.213Z by `src/results.ts` from
 `data/ledger.jsonl` (append-only; nothing hand-typed). Re-run after any run.
 
 ## Cost and time per stage and per delivery
 
-Model calls: **98**, total cost **$0.0728**,
-total tokens **226776**.
+Model calls: **122**, total cost **$0.0878**,
+total tokens **275441**.
 
-Cost per delivery served: **$0.000050** over 98 delivered requests —
+Cost per delivery served: **$0.000006** over 839 delivered requests —
 serving reads only (the 61 model calls without a stage purpose: ticket/conversation reads
-during deliveries, $0.004925; replies sent: 112; per-request records in `deliveries/`).
+during deliveries, $0.004925; replies sent: 854; per-request records in `deliveries/`).
 Build-stage calls (mold, plan, examiner, repairs) are in the purpose table below, not in this figure.
 
 By purpose (stage/model role):
 
 | purpose | calls | tokens | cost | mean latency |
 |---|---|---|---|---|
-| mold | 12 | 102166 | $0.0312 | 21893 ms |
-| examiner | 10 | 38215 | $0.0166 | 18502 ms |
+| mold | 21 | 128447 | $0.0387 | 17788 ms |
+| examiner | 12 | 41453 | $0.0179 | 16621 ms |
 | mold-repair | 4 | 39716 | $0.0114 | 21504 ms |
 | other | 61 | 22427 | $0.004925 | 1757 ms |
-| plan | 8 | 6536 | $0.002608 | 3625 ms |
+| plan | 16 | 12366 | $0.004898 | 4287 ms |
+| mold-schema-repair | 5 | 13316 | $0.003737 | 12788 ms |
 | probe-mold | 1 | 8104 | $0.002492 | 21900 ms |
 | tests | 1 | 5990 | $0.002239 | 18108 ms |
 | probe-tests | 1 | 3622 | $0.001365 | 14064 ms |
@@ -67,6 +68,39 @@ Stage runs (duration of each stage as ledgered):
 | halden-trail | evaluate | tests pass | 509 ms |
 | halden-trail | evaluate-change | tests pass | — |
 | halden-trail | implement-change | change v1.1.0 applied (tests pass), commit 865b3e0 | — |
+| larkspur-order-1 | analyse | mold extracted | 6811 ms |
+| larkspur-order-1 | plan | plan skipped (model unavailable; using default plan) | 3814 ms |
+| larkspur-order-1 | implement | implemented | 202 ms |
+| larkspur-order-1 | evaluate | tests pass | 207 ms |
+| larkspur-replay | analyse | failed | 7092 ms |
+| larkspur-replay | analyse | mold extracted | 17168 ms |
+| larkspur-replay | plan | planned | 3151 ms |
+| larkspur-replay | implement | implemented | 233 ms |
+| larkspur-replay | evaluate | tests fail | 240 ms |
+| larkspur-replay | analyse | mold extracted | 7263 ms |
+| larkspur-replay | plan | planned | 2802 ms |
+| larkspur-replay | implement | implemented | 204 ms |
+| larkspur-replay | evaluate | tests pass | 219 ms |
+| larkspur-order-1 | analyse | mold extracted | 16277 ms |
+| larkspur-order-1 | plan | plan skipped (model unavailable; using default plan) | 3315 ms |
+| larkspur-order-1 | implement | implemented | 269 ms |
+| larkspur-order-1 | evaluate | tests pass | 324 ms |
+| halden-order-1 | analyse | mold extracted | 17057 ms |
+| halden-order-1 | plan | planned | 3706 ms |
+| halden-order-1 | implement | implemented | 278 ms |
+| halden-order-1 | evaluate | tests fail | 352 ms |
+| larkspur-replay | analyse | mold extracted | 35830 ms |
+| larkspur-replay | plan | planned | 8275 ms |
+| larkspur-replay | implement | implemented | 156 ms |
+| larkspur-replay | evaluate | tests pass | 263 ms |
+| larkspur-replay | analyse | mold extracted | 42546 ms |
+| larkspur-replay | plan | planned | 9555 ms |
+| larkspur-replay | implement | implemented | 142 ms |
+| larkspur-replay | evaluate | tests pass | 210 ms |
+| larkspur-order-1 | analyse | mold extracted | 24764 ms |
+| larkspur-order-1 | plan | plan skipped (model unavailable; using default plan) | 4980 ms |
+| larkspur-order-1 | implement | implemented | 342 ms |
+| larkspur-order-1 | evaluate | tests fail | 710 ms |
 
 (— = that stage's duration was not clocked by the development replay script;
 live runs record it. The failed rows are kept: the ledger is the process record,
@@ -96,6 +130,13 @@ script — the live Friday run records both.
 - halden-trail 1.0.0 @ e06d0e6 (2026-12-17T16:52:29.705Z)
 - halden-trail 1.0.0 @ 33ec74e (2026-12-17T16:53:33.612Z)
 - halden-trail 1.1.0 @ 865b3e0 (2026-12-17T16:53:34.329Z)
+- larkspur-order-1 1.0.0 @ 2b2f121 (2026-12-18T16:46:12.121Z)
+- larkspur-replay 1.0.0 @ ce80407 (2026-12-18T17:08:54.641Z)
+- larkspur-order-1 1.0.0 @ d712644 (2026-12-18T17:38:53.448Z)
+- larkspur-order-1 1.1.0 @ 499676f (2026-12-18T18:43:03.146Z)
+- larkspur-replay 1.0.0 @ 9a3338d (2026-12-19T07:39:22.511Z)
+- larkspur-replay 1.0.0 @ 4e97144 (2026-12-19T07:53:29.714Z)
+- larkspur-order-1 1.1.0 @ acc0207 (2026-12-19T17:57:33.844Z)
 
 ## Gates
 
@@ -111,3 +152,11 @@ script — the live Friday run records both.
 | halden-trail | block | 12 checks | caught 0/6 planted bugs |
 | halden-trail | release | 15 checks | caught 6/6 planted bugs |
 | halden-trail | release | 13 checks | caught 6/6 planted bugs |
+| larkspur-order-1 | block | 12 checks | caught 0/6 planted bugs |
+| larkspur-replay | release | 11 checks | caught 6/6 planted bugs |
+| larkspur-replay | release | 11 checks | caught 6/6 planted bugs |
+| larkspur-order-1 | release | 11 checks | caught 6/6 planted bugs |
+| halden-order-1 | block | 12 checks | caught 0/6 planted bugs |
+| larkspur-replay | release | 11 checks | caught 6/6 planted bugs |
+| larkspur-replay | release | 11 checks | caught 6/6 planted bugs |
+| larkspur-order-1 | release | 11 checks | caught 6/6 planted bugs |

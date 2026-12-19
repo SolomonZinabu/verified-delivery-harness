@@ -39,11 +39,12 @@ official Factory contract check in-container.
 - **Models:** `qwen/qwen3-30b-a3b` via OpenRouter locally; the sandbox's
   OpenAI-compatible / Anthropic service via the `SIMHOURS_MODEL_*` env vars.
   The model reads tickets and conversations. **It never decides money** — every
-  money decision is code (`decide()` in the product's engine).
-- **The examiner** is a separate agent (`src/examiner.ts`, repo
-  `checks/<product>/`) with its own model prompt and its own reference
-  implementation of the rules; the gate releases only if its checks pass and
-  its planted bugs are caught.
+  money decision is code (`decide()` in the returns engine, the handlers in
+  `src/larkspur/engine.ts` — both pure over mold-derived tables).
+- **The examiner** is a separate agent (`src/examiner.ts` for returns desks,
+  `src/examiner-box.ts` for box desks, repo `checks/<product>/`) with its own
+  model prompt and its own reference implementation of the rules; the gate
+  releases only if its checks pass and its planted bugs are caught.
 
 ## Credit for reused code, own parts marked
 
@@ -68,7 +69,11 @@ official Factory contract check in-container.
 | `src/stage.ts` | the stage loop; writes `products/<id>/` and commits as the harness |
 | `src/mold.ts` | mold schema + model extraction (every field's source or DEFAULT) |
 | `src/examiner.ts` | examiner checks, planted bugs, the gate, GATE-RECORDS.md |
-| `src/halden/` | the request-desk engine (framework) |
+| `src/halden/` | the returns-desk engine (framework) |
+| `src/larkspur/` | the box-desk engine + pure arithmetic (`arithmetic.ts`, `engine.ts`) — served the Larkspur finals |
+| `src/boxmold.ts` | the box mold schema + extraction (policy pages and kitchen cutoffs as sourced inputs) |
+| `src/examiner-box.ts` | the box examiner: boundary cases from mold values, 6 box mutants, reference oracle |
+| `test/` | policy fixtures (18) + Larkspur parser regression from the real run's ticket texts (5) |
 | `src/model.ts` | provider chain (sandbox → OpenRouter), budget kill switch |
 | `src/state.ts`, `src/ledger.ts` | idempotency memory; append-only JSONL ledger |
 | `src/export.ts` | ledger → `deliveries/`, `conversations/`, `results-summary.json` |
@@ -82,11 +87,12 @@ official Factory contract check in-container.
 
 ```bash
 npm run typecheck
-npm test                                  # 18/18 policy fixtures
+npm test                                  # 23/23: policy fixtures + Larkspur parser regression
 npx tsx src/export.ts                     # regenerate evidence from the ledger
 ```
 
 Then, in Sim Hours: My agents → Endpoints → **Check health** → **Check
-contract** (last verified: all nine rules pass, `passed: true`, 17 Dec — and
-the same image in Docker passed it too). The contract-check scenario is free
-(100 runs); never spend a Halden attempt to test.
+contract** (last verified: all nine rules pass, 19 Dec 14:04 EAT, run from
+the platform page — and the same image in Docker passed it too). The
+contract-check scenario is free (100 runs); never spend a graded attempt
+to test.

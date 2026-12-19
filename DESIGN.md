@@ -28,6 +28,12 @@ windows, fees, approval limit, escalation triggers, identification, reply
 style, worked examples — **every field carries its source** (the question that
 disclosed it) or is marked `DEFAULT`. The mold is the product's source of
 truth; defaults marked is the difference between a 3 and a 5 on that row.
+Box desks use `src/boxmold.ts`: the same discipline, plus the client's
+policy pages and the kitchen cutoff table (world data read at discovery) as
+sourced inputs, a schema-repair retry when the model drops fields, and a
+deterministic guard that quotes approval-limit sentences verbatim into the
+prompt (the 19 Dec run showed why: a lost limit silently re-routes every
+refund into the approval path).
 
 ## The stages and their routing
 
@@ -58,8 +64,11 @@ independently.
 boundary cases from the rules (not from the builder's tests), runs them
 against an **independent reference implementation** of the mold's arithmetic
 (differential testing), runs money cases twice (decision determinism), and
-plants six rule-table mutants (label fee removed, window shortened, approval
-removed, deduction removed, late window closed, defect coverage cut). The gate
+plants six rule-table mutants (returns desks: label fee removed, window
+shortened, approval removed, deduction removed, late window closed, defect
+coverage cut; box desks: `BUG-CUTOFF-DOUBLE`, `BUG-NO-CUTOFF`,
+`BUG-WINDOW-SHORT`, `BUG-WINDOW-CLOSED`, `BUG-NO-APPROVAL`,
+`BUG-NO-ESCALATION` — the six caught live in run `01a28f60`). The gate
 releases only if all checks pass and **every planted bug is caught**;
 `GATE-RECORDS.md` names which cases caught which bug. Honest limit: on one
 machine the separation is procedural (the build stage does not read `checks/`);
@@ -69,9 +78,11 @@ a client would host the two apart. This is disclosed in CLAIMS.md.
 
 The product goes live when `mark_build_complete` is called with the release
 (version, `commit_sha` of the harness's commit). Traffic then arrives as
-`deliver` items; the engine (in `src/halden/`, parameterized by the product's
-mold-derived configs in `state.products`) fetches ticket and order from the
-world with the per-run app token, decides with `decide()` (pure code), and
+`deliver` items; the engine is picked by world shape (returns desks:
+`src/halden/`; box desks: `src/larkspur/` — subscription changes with kitchen
+cutoffs, missing/spoiled refunds, approvals), parameterized by the product's
+mold-derived configs in `state.products`; it fetches ticket and order from the
+world with the per-run app token, decides with pure code, and
 acts: helpdesk reply/note/status, payments refund/credit/label/replacement,
 teamchat approval above the limit, all with **idempotency keys derived from
 ticket + line + action**, so retries, duplicate approval events and re-sent
@@ -81,7 +92,9 @@ prompt rejects embedded instructions and flags them.
 ## How a change goes live
 
 A change order arrives as a second `submit_order` (kind `change`). The
-harness applies the deltas to the mold (v1.1.0), regenerates the rule tables
+harness applies the deltas to the mold (v1.1.0) — parsed by deterministic
+regex, with kitchen-cutoff moves normalized to the table's own three-letter
+format — regenerates the rule tables
 and tests, re-gates, commits, and calls `report_change_live` — while the old
 version keeps serving: the switch is `policyVersionAt` stamped with the change
 order's `virtual_now`, so tickets opened after it decide under v2 and in-flight
