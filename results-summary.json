@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-17T14:14:45.265Z",
+  "generated_at": "2026-12-19T21:12:52.156Z",
   "source": "data/ledger.jsonl + data/state.json",
   "model": {
-    "calls": 61,
-    "total_cost_usd": 0.004925,
-    "total_prompt_tokens": 16542,
-    "total_completion_tokens": 5885,
-    "mean_latency_ms": 1757,
-    "cost_per_delivery_usd": 0.000051
+    "calls": 138,
+    "total_cost_usd": 0.097511,
+    "total_prompt_tokens": 149525,
+    "total_completion_tokens": 159143,
+    "mean_latency_ms": 7812,
+    "cost_per_delivery_usd": 0.000105
   },
   "deliveries": {
-    "runs": 3,
-    "delivered": 97,
-    "answered": 97,
-    "mean_latency_ms": 3667
+    "runs": 8,
+    "delivered": 1119,
+    "answered": 929,
+    "mean_latency_ms": 12571
   }
 }
