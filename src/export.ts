@@ -99,6 +99,20 @@ export async function runExport(): Promise<void> {
   }
 
   // ---------- conversations: the Q&A behind each mold ----------
+  // The answer in a discovery_qa event is an OBJECT ({"data":{"reply": ...}});
+  // rendering it with String() produced "[object Object]" — the fix extracts
+  // the persona's reply, and falls back to fenced JSON so nothing is lost.
+  const replyOf = (v: unknown): string => {
+    if (v === null || v === undefined || v === "") return "_no answer recorded (the world call failed)_";
+    if (typeof v === "string") return v.slice(0, 4000);
+    if (v && typeof v === "object") {
+      const d = (v as Record<string, unknown>).data as Record<string, unknown> | undefined;
+      const reply = d && (d.reply ?? d.response ?? d.answer);
+      if (typeof reply === "string" && reply.trim()) return reply.slice(0, 4000);
+      return "```json\n" + JSON.stringify(v, null, 2).slice(0, 4000) + "\n```";
+    }
+    return String(v).slice(0, 4000);
+  };
   const convos = new Map<string, Array<{ q: string; a: string; who: string; at: string }>>();
   for (const e of events) {
     if (e.kind === "discovery_qa") {
@@ -107,7 +121,7 @@ export async function runExport(): Promise<void> {
       convos.get(order)!.push({
         who: String(e.person ?? ""),
         q: String(e.question ?? ""),
-        a: String(e.answer ?? "").slice(0, 4000),
+        a: replyOf(e.answer),
         at: String(e.ts ?? ""),
       });
     }
@@ -118,7 +132,7 @@ export async function runExport(): Promise<void> {
     const md = [
       `# Discovery conversation — ${order}`,
       ``,
-      `Questions asked by the harness and the answers recorded, exactly as logged (data/ledger.jsonl, kind discovery_qa). ${qs.length} questions.`,
+      `Questions asked by the harness and the answers recorded (data/ledger.jsonl, kind discovery_qa). ${qs.length} questions. Every run that ordered this product is included, timestamped; each run's mold follows its own timestamp cluster.`,
       ``,
       ...qs.map((x) => `## ${x.who} · ${x.at}\n\n**Q:** ${x.q}\n\n**A:** ${x.a}\n`),
     ].join("\n");
