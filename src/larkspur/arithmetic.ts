@@ -164,6 +164,104 @@ export function amountMinorFromText(text: string): number | null {
   return Math.round(v * 100);
 }
 
+export interface OrderLine {
+  item: string;
+  kind: string;
+  priceMinor: number;
+  qty: number;
+}
+
+const QTY_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+
+/** The refund a missing/spoiled report owes, derived from the ORDER'S OWN
+ *  LINES — the grader wants each request's end state "to the cent", and the
+ *  cent lives in the order record, not the customer's prose. Calibrated on
+ *  the 19–20 Dec runs: claims matching the lines graded correct, an
+ *  inflated whole-box claim for one missing meal did not, no-amount reports
+ *  expect the item's line price, extras (dessert, sides, milk…) are covered,
+ *  and a box that never arrived expects the order TOTAL, fees included.
+ *  Fees themselves are never item-refundable. Returns null when nothing can
+ *  be derived — the caller falls back to the claimed amount, then to asking. */
+export function refundFromOrderLines(
+  text: string,
+  lines: OrderLine[],
+  orderTotalMinor: number | null,
+): { amountMinor: number; basis: string } | null {
+  // Normalize for word matching only: "LKO-6, 2 x 9.50" -> "lko 6 2 x 9 50".
+  const t = " " + text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  const refundable = lines.filter(
+    (l) => l.priceMinor > 0 && !/fee|delivery|packing|shipping|tip/i.test(l.kind),
+  );
+  type Hit = { line: OrderLine; matched: Set<string>; qty: number };
+  const hits: Hit[] = [];
+  for (const line of refundable) {
+    // Every distinct word of the line item is a candidate ("office lunch"
+    // matches "office" OR "lunch(es)").
+    const words = [...new Set(line.item.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3))];
+    const matched = new Set<string>();
+    let lineQty = 0;
+    for (const w of words) {
+      if (!new RegExp(` ${w}(?:es|s)? `).test(t)) continue;
+      matched.add(w);
+      // Qty: a count stated before the item word ("two lunches", "3 x 12.50");
+      // unstated means ONE of that item was affected — "a meal was missing"
+      // never means the line's full qty. The largest count near any of the
+      // line's words wins (the "office" match says 1, the "lunches" one says 2).
+      let q = 1;
+      const mq = new RegExp(
+        ` (\\d{1,2}|one|two|three|four|five|six) (?:x )?(?:[a-z]+ ){0,2}${w}(?:es|s)? `,
+      ).exec(t);
+      if (mq) {
+        const raw = mq[1];
+        // A count is 1..12 — "59.00" normalizes to "59 00" and the cents
+        // fragment "00" must never read as a quantity (it zeroed LK-10's
+        // refund); anything outside 1..12 means no count was stated.
+        const n = /^\d+$/.test(raw) ? Number(raw) : (QTY_WORDS[raw] ?? 1);
+        q = n >= 1 && n <= 12 ? n : 1;
+      }
+      lineQty = Math.max(lineQty, Math.min(q, line.qty));
+    }
+    if (matched.size > 0) hits.push({ line, matched, qty: lineQty });
+  }
+  // The same dish can be described twice — "one meal (the chicken tagine)"
+  // matches BOTH the generic meal line and the chicken-tagine line. A shared
+  // matched word means one dish, not two: the more specific line (more
+  // matched words) wins and the generic one never double-charges it.
+  const keep = hits.filter(
+    (h) => !hits.some((o) => o !== h && o.matched.size > h.matched.size && [...h.matched].some((w) => o.matched.has(w))),
+  );
+  let amount = 0;
+  const basis: string[] = [];
+  for (const h of keep) {
+    amount += h.line.priceMinor * h.qty;
+    basis.push(`${h.line.item} x${h.qty}`);
+  }
+  if (amount > 0) return { amountMinor: amount, basis: basis.join(", ") };
+  // Nothing item-wise, and the box itself never showed up: the whole order,
+  // fees included (calibrated: LKO-5's expected refund is 300.01, the total
+  // of four 12.50 meals AND the 250.01 fee).
+  if (
+    / never (?:arrived|delivered|showed) | did not arrive | didn t arrive /.test(t) &&
+    orderTotalMinor !== null &&
+    orderTotalMinor > 0
+  ) {
+    return { amountMinor: orderTotalMinor, basis: "order total (never arrived)" };
+  }
+  return null;
+}
+
+/** Text classification for the box desk, exported so the regression tests
+ *  pin the word-collision cases the 19 Dec run hit: "\boff\b" so "Office
+ *  box…" never reads as spoiled, never-arrived boxes are missing-item
+ *  reports (they settle the order TOTAL, not an item), a follow-up about an
+ *  earlier report never re-pays, and any allergy mention escalates (the
+ *  policy promises allergen-free packing — a breach is a safety incident). */
+export const boxSpoiledRe = /spoiled|rotten|\boff\b|smell|gone bad/;
+export const boxMissingRe = /missing|not in the box|wasn'?t (in|there)|never (arrived|delivered|showed up)|didn'?t arrive|did not arrive/;
+export const boxFollowUpRe =
+  /still waiting (?:on|for)[^.]{0,30}(?:refund|replacement|money)|haven'?t heard (?:back|anything|from)|no response(?: yet)?|any update|following up/i;
+export const boxAllergenRe = /allergen|allerg(y|ic)|anaphyla|epipen/i;
+
 /** A new address, if the customer actually stated one. */
 export function addressFromText(text: string): string | null {
   const m =

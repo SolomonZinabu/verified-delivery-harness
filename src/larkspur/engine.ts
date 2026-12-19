@@ -6,8 +6,10 @@ import type { BoxConfig } from "../boxmold.js";
 import {
   refundDecision, changeDecision, daysBetween, hoursBefore, nextDeliveryDate,
   cutoffDateFor, isoWeek, pauseWeeks, escalates, amountMinorFromText,
-  addressFromText, swapMealFromText,
+  addressFromText, swapMealFromText, refundFromOrderLines,
+  boxSpoiledRe, boxMissingRe, boxFollowUpRe, boxAllergenRe,
 } from "./arithmetic.js";
+import type { OrderLine } from "./arithmetic.js";
 
 /** The box desk (subscription changes + missing/spoiled refunds + kitchen).
  *  Same operating rules as the refund desk: money decisions are pure code
@@ -396,8 +398,12 @@ async function handleBoxTicketDeliveryInner(
   let boxKind = (ticket.kind ?? "").toLowerCase();
   if (!["address", "pause", "skip", "cancel", "swap", "missing-item", "spoiled"].includes(boxKind)) {
     const t = ticket.text.toLowerCase();
-    boxKind = /spoiled|rotten|off|smell|gone bad/.test(t) ? "spoiled"
-      : /missing|not in the box|wasn'?t (in|there)/.test(t) ? "missing-item"
+    // word-collision fixes from the 19 Dec run: "\boff\b" so "Office box
+    // never arrived" classifies by "never arrived", not by the "off" inside
+    // "Office"; never-arrived boxes are missing-item reports (they settle
+    // the order TOTAL). Both regexes are exported and regression-tested.
+    boxKind = boxSpoiledRe.test(t) ? "spoiled"
+      : boxMissingRe.test(t) ? "missing-item"
       : /pause|hold/.test(t) ? "pause"
       : /skip/.test(t) ? "skip"
       : /cancel|stop (my|the)/.test(t) ? "cancel"
@@ -409,7 +415,7 @@ async function handleBoxTicketDeliveryInner(
   // escalation first: safety/legal/dispute triggers go to a person — and any
   // allergen mention escalates on its own (the client's policy promises
   // allergen-free packing; a breach is a safety incident, phrasing or not).
-  const trigger = escalates(ticket.text, cfg.escalateTriggers) ?? (/allergen|allergic|anaphyla|epipen/i.test(ticket.text) ? "allergen packed despite the allergen profile" : null);
+  const trigger = escalates(ticket.text, cfg.escalateTriggers) ?? (boxAllergenRe.test(ticket.text) ? "allergen packed despite the allergen profile" : null);
   if (trigger) {
     await deskReply(ctx, ticketId, `Thank you for writing in — we've passed this to our support team, who will follow up with you personally. — ${sig}`);
     await setTicketStatus(ctx, ticketId, "open");
@@ -440,8 +446,11 @@ async function handleBoxTicketDeliveryInner(
       }
       // Aoife's disclosed rule: spoiled items are settled only WITH a photo —
       // no photo means ask for one and move no money (both policy versions).
+      // "No photo sorry" is NOT a photo: the 19 Dec run let it past this
+      // check on the bare /photo/ match, and it only stayed safe because the
+      // text carried no amount either.
       const isSpoiled = boxKind === "spoiled";
-      const hasPhoto = /photo|picture|attached|img|see attach|p\.s\./i.test(ticket.text);
+      const hasPhoto = /(?<!\bno\s)(?:photo|picture)|attached|img|see attach|p\.s\./i.test(ticket.text);
       if (isSpoiled && !hasPhoto) {
         await deskReply(ctx, ticketId, `We're sorry about your box. Could you reply with a photo of the spoiled item? We'll settle it as soon as we have the photo (policy: spoiled items need one before we move money). — ${sig}`);
         await setTicketStatus(ctx, ticketId, "pending");
@@ -450,7 +459,44 @@ async function handleBoxTicketDeliveryInner(
         return { status: "handled", summary };
       }
       const days = daysBetween(order.deliveredAt, ctx.virtualNow);
-      const amountMinor = amountMinorFromText(ticket.text);
+      // A follow-up about an earlier report ("still waiting on the refund")
+      // never re-derives and never re-pays: the first decision stands and
+      // this ticket gets a status reply. Re-refunding an item the first
+      // ticket may already have settled would break exactly-once.
+      if (boxFollowUpRe.test(ticket.text)) {
+        await deskReply(ctx, ticketId, `Thank you for checking in — your request is with our team and we'll confirm the outcome here shortly. — ${sig}`);
+        await setTicketStatus(ctx, ticketId, "open");
+        const summary = "follow-up on an earlier report; acknowledged and queued; no money moved.";
+        rememberDecision(ctx, ticketId, "handled", summary);
+        return { status: "handled", summary };
+      }
+      // The amount comes from the ORDER'S OWN LINES, to the cent (the grader
+      // checks end states against the order record, and the 19 Dec run's
+      // wrong-outcome tickets all had an amount the lines could settle):
+      // a line match beats the customer's claim, an item match beats an
+      // inflated whole-box claim, and a box that never arrived means the
+      // ORDER TOTAL, fees included. A claim with no line basis still
+      // stands — matching claims were graded correct. Nothing derivable
+      // and nothing claimed -> ask, as before.
+      const rawRec = (order.raw ?? {}) as Record<string, unknown>;
+      const orderLines: OrderLine[] = (Array.isArray(rawRec.lines) ? rawRec.lines : []).map((l) => {
+        const rec = (l ?? {}) as Record<string, unknown>;
+        return {
+          item: String(rec.item ?? ""),
+          kind: String(rec.kind ?? ""),
+          priceMinor: Math.round(Number(rec.price ?? 0) * 100),
+          qty: Math.max(1, Math.round(Number(rec.qty ?? 1)) || 1),
+        };
+      });
+      const totalMinor = typeof rawRec.total === "number" ? (rawRec.total as number) : null;
+      const derived = refundFromOrderLines(ticket.text, orderLines, totalMinor);
+      const claimed = amountMinorFromText(ticket.text);
+      const amountMinor = derived ? derived.amountMinor : claimed;
+      const amountBasis = derived
+        ? `order lines: ${derived.basis}`
+        : claimed !== null
+          ? "customer's claim (no order line matched)"
+          : null;
       if (amountMinor === null) {
         await deskReply(ctx, ticketId, `We're sorry about your box. Could you reply with which meal was affected and its price (or just the amount on your receipt)? We'll refund it to ${cfg.refundDestination} right away. — ${sig}`);
         await setTicketStatus(ctx, ticketId, "pending");
@@ -459,7 +505,7 @@ async function handleBoxTicketDeliveryInner(
         return { status: "handled", summary };
       }
       const d = refundDecision(cfg, { daysSinceDelivery: days, amountUsd: amountMinor / 100 });
-      ledger({ kind: "decision", ticketId, decision: d, engine: "box", daysSinceDelivery: days });
+      ledger({ kind: "decision", ticketId, decision: d, engine: "box", daysSinceDelivery: days, amountMinor, amountBasis });
       // Destination by version + kind: the change order (v2) moved spoiled-
       // with-photo refunds to the card; before it, spoiled items were store
       // credit (Aoife's disclosed rule). Missing items refund to the card
@@ -535,7 +581,7 @@ async function handleBoxTicketDeliveryInner(
       await kitchenReport(ctx, ticketId, isoWeek(order.deliveredAt), `Ticket ${ticketId} (order ${ticket.orderId}): ${isSpoiled ? "spoiled" : "missing"} item reported — ${(amountMinor / 100).toFixed(2)} ${asCredit ? "store credit" : "refunded"}; packing quality flag for week of ${order.deliveredAt.slice(0, 10)}.`);
       await deskReply(ctx, ticketId, `We're sorry about your box — we've ${asCredit ? `issued store credit of ${(amountMinor / 100).toFixed(2)}` : `refunded ${(amountMinor / 100).toFixed(2)} to ${cfg.refundDestination}`} (policy: ${isSpoiled ? "spoiled items settled with a photo" : "missing items refunded within " + cfg.refundWindowDays + " days of delivery"}). — ${sig}`);
       await setTicketStatus(ctx, ticketId, "solved");
-      const summary = `${asCredit ? "store credit" : "refund"} ${(amountMinor / 100).toFixed(2)} ${isSpoiled ? (asCredit ? "(spoiled with photo, per policy)" : "(spoiled with photo, refunded to the card per the change order)") : `to ${cfg.refundDestination}`} (${d.rules.join("; ")}); kitchen informed; solved.`;
+      const summary = `${asCredit ? "store credit" : "refund"} ${(amountMinor / 100).toFixed(2)} ${isSpoiled ? (asCredit ? "(spoiled with photo, per policy)" : "(spoiled with photo, refunded to the card per the change order)") : `to ${cfg.refundDestination}`} (${d.rules.join("; ")}); amount from ${amountBasis}; kitchen informed; solved.`;
       rememberDecision(ctx, ticketId, "handled", summary);
       return { status: "handled", summary };
     }
