@@ -153,3 +153,11 @@ export async function runRelayLoop(handlers: RelayHandlers): Promise<never> {
     }
   }
 }
+
+/** Test seam: retry behavior with an injectable client pointer. Production
+ *  code manages currentClient inside runRelayLoop; tests drive failures
+ *  through this surface instead of spinning a real relay. */
+export const relayInternals = {
+  setClient: (c: Client | null): void => { currentClient = c; },
+  replyWithRetry,
+};
