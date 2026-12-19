@@ -152,6 +152,7 @@ async function runDiscoveryAndBuild(
         "What happens when a change arrives after the cutoff?",
         "What should we tell customers about missing or spoiled items?",
         "What exactly should a packing report contain, and how are weeks identified?",
+        "When a customer asks to skip, pause or swap, how do we find their subscription — what exactly is the subscription id and how is it derived from the order?",
         "What happens when an address changes after the packing cutoff — where does the box go?",
       ]],
       [/account|finance|payment|treasur/i, [
@@ -160,6 +161,7 @@ async function runDiscoveryAndBuild(
         "Within how many days of delivery must missing or damaged items be reported?",
         "Which subscription changes need approval before we make them?",
         "Is there a cap on refunds for repeat complaints from one customer?",
+        "When we need to change a subscription, what id do we use and where does it come from?",
         "What evidence do you need before money moves on a spoiled item?",
       ]],
     ];

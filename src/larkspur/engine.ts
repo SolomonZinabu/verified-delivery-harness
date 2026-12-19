@@ -96,9 +96,21 @@ async function fetchBoxOrder(w: World, orderId: string): Promise<{ deliveredAt: 
 /** The subscription id is NOT the order id (live-observed: subscription_unknown).
  *  Deterministic candidate list, cheapest first, every miss ledgered:
  *  the order family prefix (LRO-4 -> LRO), the customer id, SUB- variants. */
-async function fetchSubscription(w: World, orderId: string, customer?: string): Promise<{ deliveryDay?: string; allergens?: string[]; subscriptionId?: string; raw?: Record<string, unknown> } | null> {
+async function fetchSubscription(w: World, orderId: string, customer: string | undefined, cfg?: BoxConfig): Promise<{ deliveryDay?: string; allergens?: string[]; subscriptionId?: string; raw?: Record<string, unknown> } | null> {
   const family = orderId.replace(/-\d+$/, "");
-  const candidates = [orderId, family, ...(customer ? [customer, `SUB-${customer}`, `sub-${family}`] : []), `SUB-${family}`];
+  // The mold may carry the team's own subscription-id scheme (asked at
+  // discovery, e.g. "sub-{order}"): template candidates go FIRST.
+  const tmpl: string[] = [];
+  for (const part of String(cfg?.subscriptionIdScheme ?? "").split(/[,;]/)) {
+    const t = part.trim();
+    if (!t || /not disclosed|default|unknown|ask the team/i.test(t)) continue;
+    tmpl.push(
+      t.replace(/\{order(?:_id)?\}/gi, orderId)
+        .replace(/\{family\}/gi, family)
+        .replace(/\{customer\}/gi, customer ?? ""),
+    );
+  }
+  const candidates = [...new Set([...tmpl, orderId, family, ...(customer ? [customer, `SUB-${customer}`, `sub-${family}`] : []), `SUB-${family}`])];
   for (const candidate of candidates) {
     const r = await w.call("orders_get_subscription", { subscription_id: candidate });
     if (r.ok && r.value) {
@@ -200,7 +212,7 @@ async function applyChange(
 ): Promise<DeliverAnswer> {
   const ticketId = ticket.ticketId;
   const sig = signatureFor(cfg);
-  const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
+  const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
   const cutoffs = cfg.kitchenCutoffs;
   const deliveryDay = sub?.deliveryDay;
   const spec = deliveryDay && cutoffs ? cutoffs[deliveryDay.slice(0, 3).toLowerCase()] ?? cutoffs[deliveryDay] : undefined;
@@ -479,7 +491,7 @@ export async function handleBoxTicketDelivery(
     }
 
     case "pause": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
       const deliveryDay = sub?.deliveryDay ?? "";
       const delivery = nextDeliveryDate(ctx.virtualNow, deliveryDay || "thu");
       const { weeks, explicit } = pauseWeeks(ticket.text, cfg);
@@ -489,13 +501,13 @@ export async function handleBoxTicketDelivery(
     }
 
     case "skip": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
       return applyChange(ctx, w, ticket, cfg, "subscription_skip", { week: isoWeek(delivery) }, delivery, ticket.text);
     }
 
     case "cancel": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
       return applyChange(ctx, w, ticket, cfg, "subscription_cancel", {}, delivery, ticket.text);
     }
@@ -509,7 +521,7 @@ export async function handleBoxTicketDelivery(
         rememberDecision(ctx, ticketId, "handled", summary);
         return { status: "handled", summary };
       }
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer);
+      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
       return applyChange(ctx, w, ticket, cfg, "subscription_swap", { meal }, delivery, ticket.text);
     }

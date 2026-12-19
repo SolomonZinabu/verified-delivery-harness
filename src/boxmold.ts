@@ -28,6 +28,7 @@ export interface BoxMold {
     pause_default_weeks: MoldField<number>;
     escalate_triggers: MoldField<string[]>;
     identification_accepted: MoldField<string[]>;
+    subscription_id_scheme: MoldField<string>;
     allergen_rule: MoldField<string>;
     kitchen_report: MoldField<string>;
     week_format: MoldField<string>;
@@ -57,6 +58,9 @@ export interface BoxConfig {
   replySignature: string;
   kitchenCutoffs?: Record<string, string>; // delivery day -> "cutoffday HH:MM"
   kitchenTz?: string;
+  /** How the team says subscriptions are identified (e.g. "sub-{order}");
+   *  empty when not disclosed — the engine then falls back to candidates. */
+  subscriptionIdScheme?: string;
 }
 
 export const BOX_MOLD_PROMPT = `You distill a client's discovery conversation AND their policy pages into a product mold for a subscription BOX desk (customers skip, pause, cancel, swap meals, change addresses, and complain about missing or spoiled items).
@@ -79,6 +83,7 @@ Output ONE JSON object EXACTLY matching this skeleton (same key names, no extras
  "pause_default_weeks": {"value": 1, "source": {}},
  "escalate_triggers": {"value": [], "source": {}},
  "identification_accepted": {"value": [], "source": {}},
+ "subscription_id_scheme": {"value": "", "source": {}},
  "allergen_rule": {"value": "", "source": {}},
  "kitchen_report": {"value": "", "source": {}},
  "week_format": {"value": "", "source": {}},
@@ -104,6 +109,7 @@ const BOX_SKELETON = `{"rules": {
  "pause_default_weeks": {"value": 1, "source": {}},
  "escalate_triggers": {"value": [], "source": {}},
  "identification_accepted": {"value": [], "source": {}},
+ "subscription_id_scheme": {"value": "", "source": {}},
  "allergen_rule": {"value": "", "source": {}},
  "kitchen_report": {"value": "", "source": {}},
  "week_format": {"value": "", "source": {}},
@@ -113,12 +119,12 @@ const BOX_SKELETON = `{"rules": {
  "worked_examples": []
 }}`;
 
-const BOX_FALLBACKS = `Fallback values when not disclosed: change_cutoff_hours 48; refund_window_days 7; refund_destination "the card it was paid with"; late_change_policy "apologize, make no change, offer the next cycle"; approval_channel "the team's approvals channel"; approval_limit_usd 250; changes_need_approval true (the desk's subscription tools are marked needs-review in the client's systems); pause_default_weeks 1; escalate_triggers ["injury or safety","legal threat","payment dispute","allergen packed despite the allergen profile"]; identification_accepted ["order number","email on the order"]; allergen_rule "never pack a meal containing a declared allergen"; kitchen_report "file a packing report for the affected week when a change or packing error affects it"; week_format "ISO week of the affected delivery, e.g. 2026-W11"; reply_style "plain, short, cite the rule it rests on"; reply_signature "the client's support team name"; status_enum ["open","waiting_on_customer","with_person","solved"].`;
+const BOX_FALLBACKS = `Fallback values when not disclosed: change_cutoff_hours 48; refund_window_days 7; refund_destination "the card it was paid with"; late_change_policy "apologize, make no change, offer the next cycle"; approval_channel "the team's approvals channel"; approval_limit_usd 250; changes_need_approval true (the desk's subscription tools are marked needs-review in the client's systems); pause_default_weeks 1; escalate_triggers ["injury or safety","legal threat","payment dispute","allergen packed despite the allergen profile"]; identification_accepted ["order number","email on the order"]; subscription_id_scheme "not disclosed — ask the team how a subscription is identified from an order"; allergen_rule "never pack a meal containing a declared allergen"; kitchen_report "file a packing report for the affected week when a change or packing error affects it"; week_format "ISO week of the affected delivery, e.g. 2026-W11"; reply_style "plain, short, cite the rule it rests on"; reply_signature "the client's support team name"; status_enum ["open","waiting_on_customer","with_person","solved"].`;
 
 const BOX_REQUIRED = [
   "change_cutoff_hours", "refund_window_days", "refund_destination", "late_change_policy",
   "approval_channel", "approval_limit_usd", "changes_need_approval", "pause_default_weeks",
-  "escalate_triggers", "identification_accepted", "allergen_rule", "kitchen_report",
+  "escalate_triggers", "identification_accepted", "subscription_id_scheme", "allergen_rule", "kitchen_report",
   "week_format", "reply_style", "reply_signature", "status_enum",
 ] as const;
 
@@ -236,6 +242,7 @@ export function moldToBoxConfigs(mold: BoxMold, kitchen?: { cutoffs?: Record<str
     changesNeedApproval: Boolean(r.changes_need_approval.value),
     pauseDefaultWeeks: num(r.pause_default_weeks.value, "pause_default_weeks"),
     escalateTriggers: Array.isArray(r.escalate_triggers.value) ? r.escalate_triggers.value.map(String) : [],
+    subscriptionIdScheme: String(r.subscription_id_scheme?.value ?? ""),
     identificationAccepted: Array.isArray(r.identification_accepted.value) ? r.identification_accepted.value.map(String) : [],
     replySignature: String(r.reply_signature.value),
     kitchenCutoffs: kitchen?.cutoffs,
