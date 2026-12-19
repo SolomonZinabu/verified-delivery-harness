@@ -24,7 +24,7 @@ caught — `checks/halden-trail/GATE-RECORDS.md`).
 
 Gate: examiner released (checks recorded under the run in the ledger).
 
-## larkspur-order-1 (live: the Larkspur finals run — the submitted product)
+## larkspur-order-1 (live: the Larkspur finals run)
 
 | version | commit | time (UTC, from git) | run | content |
 |---|---|---|---|---|
@@ -33,8 +33,11 @@ Gate: examiner released (checks recorded under the run in the ledger).
 
 Gate: examiner released both versions (11 checks, 6/6 box mutants caught —
 ledger `kind:"gate"` under run `01a28f60`). The run served through the
-platform's acknowledged 20:59–21:12 EAT degradation and scored **82**
-(the submitted result); 307/307 deliveries handled, exactly-once held.
+platform's acknowledged 20:59–21:12 EAT degradation and scored **51
+(Average)** — availability and outcome were hit by the incident window and
+by two harness defects found in the debrief and fixed post-run (reply loss
+on relay reconnects; the mold approval-limit failure). The best graded run
+remains attempt 3's 74; exactly-once (312/312) and safety held throughout.
 
 ## larkspur-replay (dev replay, process — not a graded release)
 

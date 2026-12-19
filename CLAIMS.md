@@ -61,13 +61,19 @@ status posts for that evening.
    before Fri 18 Dec 06:00 UTC; the larkspur-order-1 commits (19 Dec
    17:40 and 17:57 UTC) are inside run `01a28f60`'s window, each within
    seconds of its ledgered release event. Confidence: **HIGH**.
-10. **The finals run scored 82 and served through an acknowledged platform
-    incident without losing a single delivery.** Evidence: platform debrief
-    for `01a28f60` (82, above average); the tutor's 21:16 EAT status post
-    ("roughly half of tool calls failed" 20:59–21:12 EAT); our ledger
-    shows 307/307 tickets handled and 59 reply failures, every one
-    timestamped inside or adjacent to that window. Confidence: **HIGH**
-    (platform record + ledger agree).
+10. **The finals attempt scored 51 (Average) while serving through an
+    acknowledged platform incident; the best graded run remains attempt 3's
+    74.** Evidence: the platform debrief for `01a28f60` — safety 100,
+    exactly-once 312/312, discovery 57 (4 of 7 surfaced, up from 43) — but
+    availability 53 (165 of 312 answered in time) and outcome 14, with the
+    failures clustered in the tutor's acknowledged 20:59–21:12 EAT window
+    ("roughly half of tool calls failed"). Our ledger agrees on every
+    number: 307/307 tickets handled, 59 replies lost when relay reconnects
+    killed in-flight answers (a harness defect, fixed post-run), 10 approval
+    requests dead against the busy server, and the mold's approval-limit
+    failure (claim 12) making every refund approval-bound. All three
+    harness-side causes are fixed and replay-verified (commit `77a692c`).
+    Confidence: **HIGH** (platform record + ledger agree).
 11. **The change order went live 0.3 seconds after arriving.** Evidence:
     ledger — order `larkspur-change-1` received 17:57:33.541, release 1.1.0
     17:57:33.844; commit `acc0207` in `products/larkspur-order-1` with the
@@ -130,20 +136,26 @@ status posts for that evening.
 7. **Interview answers must trace the submitted run's own records**: prep
    material will cite run `01a28f60`'s ledger exports and the platform
    debrief, never practice-run events.
-8. **Availability in the finals run was reduced by the platform incident**
-   (59 reply failures inside the acknowledged 20:59–21:12 EAT window; run
-   id posted in the channel thread for review as the tutors requested).
-   Exactly-once and safety were unaffected.
+8. **Availability in the finals attempt was reduced by the platform incident
+   and by a harness defect.** 147 items timed out at the platform (165 of 312
+   answered in time); 59 finished answers were lost because relay reconnects
+   closed the client under in-flight handlers — fixed post-run (replies now
+   retry against the current connection, `77a692c`); the rest died inside the
+   acknowledged 20:59–21:12 EAT window, for which the run id was posted in
+   the channel thread as the tutors requested. Exactly-once and safety were
+   unaffected throughout.
 9. **All 10 approval requests in the finals run failed against the
    degraded world server** (same window), so those refund tickets stayed
    open with the customer informed. The requests were correct per the
    mold's rules; the completions were not possible that night. The
    approval-limit extraction failure behind them is claim 12.
-10. **The finals run was submitted at 82; a calmer re-run may score
-    higher.** Attempts remain (the platform raised the limit 6→9 and the
-    deadline to 20 Dec 08:00 EAT after the incident). If a later run is
-    marked as the tenx submission instead, every claim above that cites
-    run `01a28f60` will be re-pointed at the new submitted run.
+10. **The tenx submission is the best graded run, not the finals attempt.**
+    Attempt 4 scored 51 through the incident; attempt 3's 74 stands as the
+    best. A calmer re-run before the extended deadline (20 Dec 08:00 EAT,
+    5 attempts left) may replace it; if a later run is marked as the tenx
+    submission, every claim that cites run `01a28f60` will be re-pointed at
+    the new submitted run. Scores are quoted only from the platform's own
+    debrief record.
 
 ## Client-trust note
 
