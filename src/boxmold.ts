@@ -137,6 +137,13 @@ export async function extractBoxMold(input: {
   conversation: string;
   runId?: string;
 }): Promise<{ mold: BoxMold | null; error?: string }> {
+  // Deterministic assist: the model has lost an approval limit stated plainly
+  // in the conversation (19 Dec run: Aoife answered "Refunds of €300.00 or
+  // more need my approval in #accounts"; the mold still wrote
+  // approval_limit_usd 0, "not disclosed", and every refund became
+  // approval-bound). Quote such sentences verbatim so the mold must face them.
+  const limitHits = [...input.conversation.matchAll(/(?:refunds?|credits?)[^.]{0,40}?([€$e]?\s*\d+(?:\.\d+)?)\s*(?:or more|over|and above|and up)[^.]{0,80}?(?:approval|approve)/gi)]
+    .map((m) => m[0].replace(/\s+/g, " ").slice(0, 170));
   const user = [
     `Client: ${input.client}`,
     `Product id: ${input.productId}`,
@@ -148,6 +155,9 @@ export async function extractBoxMold(input: {
     ``,
     `DISCOVERY CONVERSATION (questions the harness asked, answers the client's people gave):`,
     input.conversation.slice(0, 12000),
+    ...(limitHits.length
+      ? [``, `DETERMINISTIC NOTE — the conversation states an approval limit verbatim (cite that answer as the source; approval_limit_usd must NOT be "not disclosed" when one of these says it): ${limitHits.map((h) => `"${h}"`).join("  ")}`]
+      : []),
     ``,
     `Produce the mold JSON:`,
   ].join("\n");
