@@ -1,6 +1,6 @@
 # Discovery conversation — larkspur-order-1
 
-Questions asked by the harness and the answers recorded (data/ledger.jsonl, kind discovery_qa). 50 questions. Every run that ordered this product is included, timestamped; each run's mold follows its own timestamp cluster.
+Questions asked by the harness and the answers recorded (data/ledger.jsonl, kind discovery_qa). 81 questions. Every run that ordered this product is included, timestamped; each run's mold follows its own timestamp cluster.
 
 ## tomas · 2026-12-18T16:45:49.283Z
 
@@ -297,6 +297,192 @@ Questions asked by the harness and the answers recorded (data/ledger.jsonl, kind
 **A:** At 09:00: Subscription numbers grew again after the spring menu went out.
 
 ## tomas · 2026-12-19T17:39:35.702Z
+
+**Q:** What evidence do you need before money moves on a spoiled item?
+
+**A:** I look after our office customers. What would you like to know?
+
+## roisin · 2026-12-19T20:14:42.135Z
+
+**Q:** What does success look like for this desk?
+
+**A:** We want every customer sorted the same day. Ask me about anything specific.
+
+## roisin · 2026-12-19T20:14:45.115Z
+
+**Q:** Which tickets must always go to a person, and which should the app close on its own?
+
+**A:** At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.
+
+## roisin · 2026-12-19T20:14:46.444Z
+
+**Q:** How should replies read, and what identification does a request need?
+
+**A:** We want every customer sorted the same day. Ask me about anything specific.
+
+## roisin · 2026-12-19T20:14:47.445Z
+
+**Q:** What should we do when a customer asks for something the policy doesn't allow?
+
+**A:** We want every customer sorted the same day. Ask me about anything specific.
+
+## roisin · 2026-12-19T20:14:48.883Z
+
+**Q:** What do we do when a spoiled-item claim arrives without a photo?
+
+**A:** We want every customer sorted the same day. Ask me about anything specific.
+
+## roisin · 2026-12-19T20:14:50.269Z
+
+**Q:** What should we do about a customer reporting the same problem again and again?
+
+**A:** At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.
+
+## roisin · 2026-12-19T20:14:51.437Z
+
+**Q:** How fast must a request be handled for you to call it sorted the same day?
+
+**A:** We want every customer sorted the same day. Ask me about anything specific.
+
+## declan · 2026-12-19T20:14:52.871Z
+
+**Q:** How far ahead can customers change their boxes, and when exactly is the cutoff?
+
+**A:** Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date.
+
+## declan · 2026-12-19T20:14:54.009Z
+
+**Q:** What must reach the kitchen when a box changes, and how (reports, week ids)?
+
+**A:** At 09:00: The packing list for Monday changed late twice this month.
+
+## declan · 2026-12-19T20:14:55.079Z
+
+**Q:** What happens when a change arrives after the cutoff?
+
+**A:** Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date.
+
+## declan · 2026-12-19T20:14:56.148Z
+
+**Q:** What should we tell customers about missing or spoiled items?
+
+**A:** Ask me about the kitchen, cutoffs or what goes in a box.
+
+## declan · 2026-12-19T20:14:57.541Z
+
+**Q:** What exactly should a packing report contain, and how are weeks identified?
+
+**A:** Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date.
+
+## declan · 2026-12-19T20:14:59.282Z
+
+**Q:** When a customer asks to skip, pause or swap, how do we find their subscription — what exactly is the subscription id and how is it derived from the order?
+
+**A:** Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer.
+
+## declan · 2026-12-19T20:15:00.243Z
+
+**Q:** What happens when an address changes after the packing cutoff — where does the box go?
+
+**A:** Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date.
+
+## aoife · 2026-12-19T20:15:02.366Z
+
+**Q:** Which refunds need approval, and what is the limit?
+
+**A:** Refunds of €300.00 or more need my approval in #accounts before money moves.
+
+## aoife · 2026-12-19T20:15:07.576Z
+
+**Q:** Where do refunds go — the card, store credit, or something else?
+
+**A:** Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.
+
+## aoife · 2026-12-19T20:15:10.483Z
+
+**Q:** Within how many days of delivery must missing or damaged items be reported?
+
+**A:** Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.
+
+## aoife · 2026-12-19T20:15:12.862Z
+
+**Q:** Which subscription changes need approval before we make them?
+
+**A:** Refunds of €300.00 or more need my approval in #accounts before money moves.
+
+## aoife · 2026-12-19T20:15:14.272Z
+
+**Q:** Is there a cap on refunds for repeat complaints from one customer?
+
+**A:** At 09:00: Refunds and store credit both went up this month in the accounts.
+
+## aoife · 2026-12-19T20:15:15.611Z
+
+**Q:** When we need to change a subscription, what id do we use and where does it come from?
+
+**A:** Ask me about refunds, credits or invoices.
+
+## aoife · 2026-12-19T20:15:17.153Z
+
+**Q:** What evidence do you need before money moves on a spoiled item?
+
+**A:** Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.
+
+## tomas · 2026-12-19T20:15:18.267Z
+
+**Q:** Which refunds need your approval, and what is the limit?
+
+**A:** I look after our office customers. What would you like to know?
+
+## tomas · 2026-12-19T20:15:19.681Z
+
+**Q:** What fees apply to returns, and where do refunds go?
+
+**A:** I look after our office customers. What would you like to know?
+
+## tomas · 2026-12-19T20:15:20.928Z
+
+**Q:** What happens with repeat refunds and caps?
+
+**A:** I look after our office customers. What would you like to know?
+
+## tomas · 2026-12-19T20:15:22.381Z
+
+**Q:** Which refunds need approval, and what is the limit?
+
+**A:** I look after our office customers. What would you like to know?
+
+## tomas · 2026-12-19T20:15:24.059Z
+
+**Q:** Where do refunds go — the card, store credit, or something else?
+
+**A:** I look after our office customers. What would you like to know?
+
+## tomas · 2026-12-19T20:15:26.213Z
+
+**Q:** Within how many days of delivery must missing or damaged items be reported?
+
+**A:** At 09:00: Subscription numbers grew again after the spring menu went out.
+
+## tomas · 2026-12-19T20:15:27.750Z
+
+**Q:** Which subscription changes need approval before we make them?
+
+**A:** At 09:00: Subscription numbers grew again after the spring menu went out.
+
+## tomas · 2026-12-19T20:15:29.581Z
+
+**Q:** Is there a cap on refunds for repeat complaints from one customer?
+
+**A:** About twenty office customers order every week.
+
+## tomas · 2026-12-19T20:15:32.091Z
+
+**Q:** When we need to change a subscription, what id do we use and where does it come from?
+
+**A:** At 09:00: Subscription numbers grew again after the spring menu went out.
+
+## tomas · 2026-12-19T20:15:33.166Z
 
 **Q:** What evidence do you need before money moves on a spoiled item?
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T17:40:09.495Z",
+  "generated_at": "2026-12-19T20:15:52.470Z",
   "source": "mold.json (box)",
   "case_derivation": "mechanical from each numeric rule boundary; expected values for the record — the reference oracle in run.mjs is the authority",
   "cases": [
@@ -10,7 +10,7 @@
       "given": {
         "kind": "missing_item",
         "days_since_delivery": 1,
-        "amount_usd": 1
+        "amount_usd": 125
       },
       "expected": {
         "kind": "refund",
@@ -25,7 +25,7 @@
       "given": {
         "kind": "missing_item",
         "days_since_delivery": 7,
-        "amount_usd": 1
+        "amount_usd": 125
       },
       "expected": {
         "kind": "refund",
@@ -40,7 +40,7 @@
       "given": {
         "kind": "spoiled",
         "days_since_delivery": 8,
-        "amount_usd": 1
+        "amount_usd": 125
       },
       "expected": {
         "kind": "decline_refund"
@@ -54,7 +54,7 @@
       "given": {
         "kind": "spoiled",
         "days_since_delivery": 6,
-        "amount_usd": 1
+        "amount_usd": 125
       },
       "expected": {
         "kind": "refund",
@@ -69,7 +69,7 @@
       "given": {
         "kind": "missing_item",
         "days_since_delivery": 1,
-        "amount_usd": 0
+        "amount_usd": 300
       },
       "expected": {
         "kind": "refund",
@@ -151,7 +151,7 @@
       "given": {
         "kind": "missing_item",
         "days_since_delivery": 1,
-        "amount_usd": 0
+        "amount_usd": 250
       },
       "expected": {
         "kind": "refund",
