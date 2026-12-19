@@ -68,7 +68,9 @@ export class World {
         lastError = String(e);
         ledger({ kind: "warn", msg: `world call ${name} failed (attempt ${i + 1})`, error: lastError.slice(0, 200) });
         if (!/50\d|timeout|ECONN/i.test(lastError)) break; // only retry on transport-ish errors
-        await new Promise((r) => setTimeout(r, 300 * (i + 1)));
+        // Exponential-ish backoff with jitter (platform guidance 19 Dec:
+        // "instant retry loops made last night's load worse").
+        await new Promise((r) => setTimeout(r, 1000 * (i + 1) + Math.floor(Math.random() * 500)));
       }
     }
     return { ok: false, value: null, error: lastError.slice(0, 300) };
