@@ -128,11 +128,32 @@ export function escalates(text: string, triggers: string[]): string | null {
   return null;
 }
 
-/** "12.50 please" / "$12.50" / "€12,50" -> 1250 minor units; null if none.
+/** "12.50 please" / "$12.50" / "€12,50" / "3 x 12.50" -> minor units; null if none.
  *  Anchored so ids and counts never match: "LKO-1. 12.50" must find the
- *  price, not the 1; "2 meals missing" must find nothing. */
+ *  price, not the 1; "2 meals missing" must find nothing.
+ *  "N x PRICE" (three meals missing, 3 x 12.50) is the TOTAL owed. */
 export function amountMinorFromText(text: string): number | null {
-  const t = text.replace(",", ".");
+  // European decimal commas only ("12,50"); a prose comma ("missing, 12.50")
+  // must survive — the quantity forms must still see the price in-sentence.
+  const t = text.replace(/(\d),(?=\d)/g, "$1.");
+  // Quantity x unit price = the total owed: "3 x 12.50" / "three meals
+  // missing, 12.50 each" / "two of the three meals, 12.50 each". A "N meals
+  // a week, X each" phrase describes the PLAN, not the claim — excluded.
+  const QTY = String.raw`\d{1,2}|one|two|three|four|five|six`;
+  const PRICE = String.raw`\d+(?:\.\d{1,2})?`;
+  const forms = [
+    new RegExp(String.raw`(?<![\w.-])(${QTY})\s*[x×]\s*(${PRICE})(?![\w-])`, "i"),
+    new RegExp(String.raw`(?<![\w.-])(${QTY})\s+(?:of|from|out of)\s+(?:the\s+|my\s+|our\s+)?(?:\w+\s+)?meals?\b[^.]{0,120}?(${PRICE})\s*(?:each|apiece|per meal)\b`, "i"),
+    new RegExp(String.raw`(?<![\w.-])(${QTY})\s+meals?\b(?![^.]{0,20}(?:a|per|every)\s+week)[^.]{0,80}?(${PRICE})\s*(?:each|apiece|per meal)\b`, "i"),
+  ];
+  for (const re of forms) {
+    const mx = re.exec(t);
+    if (!mx) continue;
+    const qtyRaw = mx[1].toLowerCase();
+    const qty = /^\d+$/.test(qtyRaw) ? Number(qtyRaw) : ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 } as Record<string, number>)[qtyRaw];
+    const unit = Number(mx[2]);
+    if (qty && qty > 0 && qty <= 12 && unit > 0 && unit <= 5000) return Math.round(qty * unit * 100);
+  }
   const m =
     /(?:\$|€|£|usd|eur)\s*(\d+(?:\.\d{1,2})?)/i.exec(t) ??
     /(?<![\w-])(\d+\.\d{1,2})(?![\w-])/i.exec(t) ??
@@ -149,19 +170,37 @@ export function addressFromText(text: string): string | null {
     /(?:send|deliver|ship|redirect)\s+(?:my\s+)?(?:next\s+)?(?:box|order|delivery)\s+to\s+(.+)$/i.exec(text) ??
     /(?:new address(?:\s+is)?|address(?:\s+is)?)\s*[:\-]?\s+(.+)$/i.exec(text);
   if (!m) return null;
-  const addr = m[1].trim().replace(/[.!?]+$/, "");
-  if (addr.length < 4 || /^(my new address|the new address|my new address\.?)$/i.test(addr)) return null;
+  // "change my delivery address to 12 Main St" captures "to 12 Main St" —
+  // the "to" is a preposition, never part of the address.
+  const addr = m[1].trim().replace(/[.!?]+$/, "").replace(/^(?:to|at)\s+/i, "");
+  if (addr.length < 4 || /^(?:to|at|my new address|the new address|my new address\.?)$/i.test(addr)) return null;
   return addr.slice(0, 200);
 }
 
-/** The replacement meal in a swap request ("swap the X for the Y"). */
+/** The replacement meal in a swap request ("swap the X for the Y").
+ *  Time phrases and courtesy words are not part of the meal:
+ *  "swap the curry for the veggie option next week" -> "veggie option". */
 export function swapMealFromText(text: string): string | null {
+  const clean = (raw: string): string =>
+    raw
+      .trim()
+      .replace(/^(?:next|this|coming)\s+week'?s?\s+/i, "")
+      .replace(/[,;]?\s*(?:next|this|coming)\s+(?:week|box|delivery)\b[\s,;.!?]*$/i, "")
+      .replace(/\bplease\b[\s,;.!?]*$/i, "")
+      .replace(/\bif\s+you\s+can\b[\s,;.!?]*$/i, "")
+      .replace(/[,;]?\s*(?:instead)?[\s.!?]+$/i, "")
+      .replace(/^(?:a|an)\s+/i, "")
+      .replace(/[.!?]+$/, "")
+      .trim();
   const m = /(?:swap|change|replace)\s+(?:the\s+)?(.+?)\s+(?:for|to|with)\s+(?:the\s+)?(.+)$/i.exec(text);
   if (m) {
-    const to = m[2].trim().replace(/[.!?]+$/, "");
+    const to = clean(m[2]);
     if (to.length > 1) return to.slice(0, 80);
   }
   const m2 = /(?:swap|change|replace)\s+(?:it\s+)?(?:for|to|with)\s+(?:the\s+)?(.+)$/i.exec(text);
-  if (m2) return m2[1].trim().replace(/[.!?]+$/, "").slice(0, 80);
+  if (m2) {
+    const to = clean(m2[1]);
+    if (to.length > 1) return to.slice(0, 80);
+  }
   return null;
 }

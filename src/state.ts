@@ -55,6 +55,9 @@ export interface HarnessState {
   }>;
   /** ticket id -> the decision already served (a re-sent request gets the SAME answer
    *  and NO new side effects: the consistency + exactly-once axes). */
+  /** order id -> the subscription the box desk resolved (the id hunt is the
+   *  slowest world path under load; resolved once, reused after restarts). */
+  boxSubscriptions: Record<string, { subscriptionId?: string; deliveryDay?: string; allergens?: string[] }>;
   ticketDecisions: Record<string, { status: "handled" | "deferred" | "rejected"; summary: string; rules?: string[]; amount?: number; ticketId?: string }>;
   liveVersion: Record<string, string>; // productId -> live version
   policyVersionAt: Record<string, string>; // productId -> ISO time the holiday policy went live
@@ -83,7 +86,7 @@ const STATE_PATH = resolve(config.dataDir, "state.json");
 export function emptyState(): HarnessState {
   return {
     orders: {}, deliveries: {}, deliveryAnswers: {}, sideEffects: {},
-    seenWebhooks: {}, approvals: {}, ticketDecisions: {}, liveVersion: {}, policyVersionAt: {},
+    seenWebhooks: {}, approvals: {}, boxSubscriptions: {}, ticketDecisions: {}, liveVersion: {}, policyVersionAt: {},
     products: {},
     modelCalls: 0, modelCostUsd: 0,
   };

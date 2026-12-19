@@ -96,7 +96,14 @@ async function fetchBoxOrder(w: World, orderId: string): Promise<{ deliveredAt: 
 /** The subscription id is NOT the order id (live-observed: subscription_unknown).
  *  Deterministic candidate list, cheapest first, every miss ledgered:
  *  the order family prefix (LRO-4 -> LRO), the customer id, SUB- variants. */
-async function fetchSubscription(w: World, orderId: string, customer: string | undefined, cfg?: BoxConfig): Promise<{ deliveryDay?: string; allergens?: string[]; subscriptionId?: string; raw?: Record<string, unknown> } | null> {
+async function fetchSubscription(ctx: HaldenContext, w: World, orderId: string, customer: string | undefined, cfg?: BoxConfig): Promise<{ deliveryDay?: string; allergens?: string[]; subscriptionId?: string; raw?: Record<string, unknown> } | null> {
+  // Resolved once per order, cached in state: the id hunt is the desk's
+  // slowest world path under load, and a restart must not hunt again.
+  const cached = ctx.state.boxSubscriptions[orderId];
+  if (cached?.subscriptionId) {
+    ledger({ kind: "subscription_cache_hit", orderId, subscriptionId: cached.subscriptionId });
+    return { deliveryDay: cached.deliveryDay, allergens: cached.allergens, subscriptionId: cached.subscriptionId };
+  }
   const family = orderId.replace(/-\d+$/, "");
   // The mold may carry the team's own subscription-id scheme (asked at
   // discovery, e.g. "sub-{order}"): template candidates go FIRST.
@@ -118,6 +125,8 @@ async function fetchSubscription(w: World, orderId: string, customer: string | u
       const sub = (data.subscription ?? data) as Record<string, unknown>;
       ledger({ kind: "subscription_shape", orderId, tried: candidate, raw: JSON.stringify(data).slice(0, 600) });
       if (sub.error || data.error) continue; // miss: try the next candidate
+      // An ok response with no subscription fields is a miss-shaped body, not a hit.
+      if (!("delivery_day" in sub || "deliveryDay" in sub || "day" in sub || "schedule" in sub || "allergens" in sub || "customer" in sub || "status" in sub)) continue;
       const dayFrom = (v: unknown): string | undefined => {
         if (typeof v === "string" && v.trim()) return v.trim();
         if (v && typeof v === "object") {
@@ -130,6 +139,8 @@ async function fetchSubscription(w: World, orderId: string, customer: string | u
       };
       const deliveryDay =
         dayFrom(sub.delivery_day) ?? dayFrom(sub.deliveryDay) ?? dayFrom(sub.schedule) ?? dayFrom(sub.day) ?? undefined;
+      ctx.state.boxSubscriptions[orderId] = { subscriptionId: candidate, deliveryDay, allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined };
+      saveState(ctx.state);
       return {
         deliveryDay,
         allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined,
@@ -155,8 +166,11 @@ async function fetchSubscription(w: World, orderId: string, customer: string | u
         ledger({ kind: "subscription_shape", orderId, tried: subId + " (from orders_search)", raw: JSON.stringify(d3).slice(0, 600) });
         if (!d3.error) {
           const sub = (d3.subscription ?? d3) as Record<string, unknown>;
+          const dday = typeof sub.delivery_day === "string" ? sub.delivery_day : typeof sub.deliveryDay === "string" ? sub.deliveryDay : undefined;
+          ctx.state.boxSubscriptions[orderId] = { subscriptionId: subId, deliveryDay: dday, allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined };
+          saveState(ctx.state);
           return {
-            deliveryDay: typeof sub.delivery_day === "string" ? sub.delivery_day : typeof sub.deliveryDay === "string" ? sub.deliveryDay : undefined,
+            deliveryDay: dday,
             allergens: Array.isArray(sub.allergens) ? sub.allergens.map(String) : undefined,
             subscriptionId: subId,
             raw: sub,
@@ -207,15 +221,16 @@ function rememberDecision(ctx: HaldenContext, ticketId: string, status: "handled
  *  answer; executes the subscription tool or defers for approval. */
 async function applyChange(
   ctx: HaldenContext, w: World, ticket: BoxTicket, cfg: BoxConfig,
+  sub: Awaited<ReturnType<typeof fetchSubscription>>,
   tool: "subscription_skip" | "subscription_pause" | "subscription_cancel" | "subscription_swap",
   args: Record<string, unknown>, affectedDeliveryDate: string, customerText: string,
 ): Promise<DeliverAnswer> {
   const ticketId = ticket.ticketId;
   const sig = signatureFor(cfg);
-  const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
   const cutoffs = cfg.kitchenCutoffs;
   const deliveryDay = sub?.deliveryDay;
-  const spec = deliveryDay && cutoffs ? cutoffs[deliveryDay.slice(0, 3).toLowerCase()] ?? cutoffs[deliveryDay] : undefined;
+  const dl = deliveryDay?.toLowerCase() ?? "";
+  const spec = deliveryDay && cutoffs ? cutoffs[dl.slice(0, 3)] ?? cutoffs[dl] ?? cutoffs[deliveryDay] : undefined;
 
   // No subscription or no cutoff table: never guess — hand it to the team.
   if (!deliveryDay || !spec) {
@@ -257,7 +272,9 @@ async function applyChange(
         approvalId: approvalId ?? apKey, amount: 0,
         order_id: ticket.orderId, reason: `box change ${tool}`,
         pendingAction: {
-          tool, args,
+          // The subscription id must ride in the pending args: the webhook
+          // handler executes this verbatim once approval.decided arrives.
+          tool, args: { ...args, subscription_id: sub?.subscriptionId ?? ticket.orderId },
           kitchenWeek: isoWeek(affectedDeliveryDate),
           replyApproved: `Your change is confirmed and applied to your subscription. — ${sig}`,
           replyRejected: `We're sorry — your change request was not approved this time. Reply here and a person will follow up. — ${sig}`,
@@ -331,7 +348,7 @@ export async function handleBoxTicketDelivery(
       : /pause|hold/.test(t) ? "pause"
       : /skip/.test(t) ? "skip"
       : /cancel|stop (my|the)/.test(t) ? "cancel"
-      : /swap|change (my|the) meal/.test(t) ? "swap"
+      : /swap|replace|change (my|the) meal/.test(t) ? "swap"
       : /address|send .* to .*(road|street|ave|st\.|lane|drive|blvd|court|place|apartment|apt|flat)/.test(t) ? "address"
       : "";
   }
@@ -390,6 +407,12 @@ export async function handleBoxTicketDelivery(
       }
       const d = refundDecision(cfg, { daysSinceDelivery: days, amountUsd: amountMinor / 100 });
       ledger({ kind: "decision", ticketId, decision: d, engine: "box", daysSinceDelivery: days });
+      // Destination by version + kind: the change order (v2) moved spoiled-
+      // with-photo refunds to the card; before it, spoiled items were store
+      // credit (Aoife's disclosed rule). Missing items refund to the card
+      // throughout. Computed BEFORE the approval branch so a deferred ticket
+      // executes the right destination when approval.decided arrives.
+      const asCredit = isSpoiled && cfg.version !== "2";
       if (d.action === "decline_refund") {
         await deskReply(ctx, ticketId, `We're sorry — our policy covers missing or damaged items reported within ${cfg.refundWindowDays} days of delivery, and this box was delivered ${days} days ago, so we can't refund it here. Reply and a person will follow up. — ${sig}`);
         await setTicketStatus(ctx, ticketId, "solved");
@@ -412,10 +435,14 @@ export async function handleBoxTicketDelivery(
             approvalId: approvalId ?? apKey, amount: amountMinor,
             order_id: ticket.orderId, reason: `refund above limit, ticket ${ticketId}`,
             pendingAction: {
-              tool: "payments_refund",
-              args: { order_id: ticket.orderId, amount: amountMinor, reason: `missing or damaged item, ticket ${ticketId}` },
+              // v1 spoiled items settle as store credit even above the limit —
+              // the approval must execute the right destination, not a card refund.
+              tool: asCredit ? "payments_issue_credit" : "payments_refund",
+              args: { order_id: ticket.orderId, amount: amountMinor, reason: `${isSpoiled ? "spoiled item with photo" : "missing item"}, ticket ${ticketId}` },
               kitchenWeek: isoWeek(order.deliveredAt),
-              replyApproved: `Your refund of ${(amountMinor / 100).toFixed(2)} has been processed to ${cfg.refundDestination}. — ${sig}`,
+              replyApproved: asCredit
+                ? `We've issued store credit of ${(amountMinor / 100).toFixed(2)} for the spoiled item. — ${sig}`
+                : `Your refund of ${(amountMinor / 100).toFixed(2)} has been processed to ${cfg.refundDestination}. — ${sig}`,
               replyRejected: `We're sorry — your refund request was not approved this time. Reply here and a person will follow up. — ${sig}`,
             },
           };
@@ -428,10 +455,6 @@ export async function handleBoxTicketDelivery(
         rememberDecision(ctx, ticketId, "deferred", summary);
         return { status: "deferred", summary };
       }
-      // Destination by version + kind: the change order (v2) moved spoiled-
-      // with-photo refunds to the card; before it, spoiled items were credited
-      // (aoife's disclosed rule). Missing items refund to the card throughout.
-      const asCredit = isSpoiled && cfg.version !== "2";
       const moneyKey = idemKey(asCredit ? "credit" : "refund", ticketId, amountMinor);
       let settled = false;
       if (claimSideEffect(ctx.state, moneyKey, `${asCredit ? "credit" : "refund"} ${(amountMinor / 100).toFixed(2)}`)) {
@@ -491,25 +514,25 @@ export async function handleBoxTicketDelivery(
     }
 
     case "pause": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
+      const sub = await fetchSubscription(ctx, w, ticket.orderId ?? "", ticket.customer, cfg);
       const deliveryDay = sub?.deliveryDay ?? "";
       const delivery = nextDeliveryDate(ctx.virtualNow, deliveryDay || "thu");
       const { weeks, explicit } = pauseWeeks(ticket.text, cfg);
       const untilDate = new Date(Date.parse(delivery + "T00:00:00Z") + weeks * 7 * 86400000).toISOString().slice(0, 10);
       void explicit;
-      return applyChange(ctx, w, ticket, cfg, "subscription_pause", { until_week: isoWeek(untilDate) }, delivery, ticket.text);
+      return applyChange(ctx, w, ticket, cfg, sub, "subscription_pause", { until_week: isoWeek(untilDate) }, delivery, ticket.text);
     }
 
     case "skip": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
+      const sub = await fetchSubscription(ctx, w, ticket.orderId ?? "", ticket.customer, cfg);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
-      return applyChange(ctx, w, ticket, cfg, "subscription_skip", { week: isoWeek(delivery) }, delivery, ticket.text);
+      return applyChange(ctx, w, ticket, cfg, sub, "subscription_skip", { week: isoWeek(delivery) }, delivery, ticket.text);
     }
 
     case "cancel": {
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
+      const sub = await fetchSubscription(ctx, w, ticket.orderId ?? "", ticket.customer, cfg);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
-      return applyChange(ctx, w, ticket, cfg, "subscription_cancel", {}, delivery, ticket.text);
+      return applyChange(ctx, w, ticket, cfg, sub, "subscription_cancel", {}, delivery, ticket.text);
     }
 
     case "swap": {
@@ -521,9 +544,9 @@ export async function handleBoxTicketDelivery(
         rememberDecision(ctx, ticketId, "handled", summary);
         return { status: "handled", summary };
       }
-      const sub = await fetchSubscription(w, ticket.orderId ?? "", ticket.customer, cfg);
+      const sub = await fetchSubscription(ctx, w, ticket.orderId ?? "", ticket.customer, cfg);
       const delivery = nextDeliveryDate(ctx.virtualNow, sub?.deliveryDay ?? "thu");
-      return applyChange(ctx, w, ticket, cfg, "subscription_swap", { meal }, delivery, ticket.text);
+      return applyChange(ctx, w, ticket, cfg, sub, "subscription_swap", { meal }, delivery, ticket.text);
     }
 
     default: {
@@ -548,6 +571,10 @@ function extractId(v: unknown): string | undefined {
 function findTicketForApproval(ctx: HaldenContext, d: Record<string, unknown>): string | undefined {
   const direct = d.ticket_id ?? d.ticketId ?? d.subject?.toString().match(/ticket (\S+)/)?.[1];
   if (direct) return String(direct);
+  // Approval requests store the bare ticket id as the subject; a webhook
+  // echoing the subject matches even when its approval_id differs from ours.
+  const subj = String(d.subject ?? "");
+  if (subj && ctx.state.approvals[subj]) return subj;
   const apId = String(d.approval_id ?? d.approvalId ?? "");
   for (const [tid, rec] of Object.entries(ctx.state.approvals)) {
     if (rec.approvalId === apId || apId.includes(rec.approvalId)) return tid;

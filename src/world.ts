@@ -63,7 +63,6 @@ export class World {
         const text = (res.content as Array<{ type?: string; text?: string }>)?.find((c) => c.type === "text")?.text;
         let value: unknown = res;
         if (text !== undefined) { try { value = JSON.parse(text); } catch { value = text; } }
-        const isErr = res.isError === true || /error/i.test(name) === false && false; // isError flag is authoritative
         return { ok: res.isError !== true, value: value as T, error: res.isError ? String(value).slice(0, 300) : undefined };
       } catch (e) {
         lastError = String(e);
