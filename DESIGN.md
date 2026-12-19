@@ -72,7 +72,9 @@ coverage cut; box desks: `BUG-CUTOFF-DOUBLE`, `BUG-NO-CUTOFF`,
 releases only if all checks pass and **every planted bug is caught**;
 `GATE-RECORDS.md` names which cases caught which bug. Honest limit: on one
 machine the separation is procedural (the build stage does not read `checks/`);
-a client would host the two apart. This is disclosed in CLAIMS.md.
+a client would host the two apart. This is disclosed in CLAIMS.md. The
+separation is additionally enforced by a test: `test/separation.test.ts`
+fails the suite if any build-path source reads `checks/`.
 
 ## Deployment and the traffic channel
 

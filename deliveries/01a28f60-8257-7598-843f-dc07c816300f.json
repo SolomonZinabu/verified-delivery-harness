@@ -1,0 +1,2985 @@
+{
+  "run_id": "01a28f60-8257-7598-843f-dc07c816300f",
+  "exported_at": "2026-12-19T19:41:11.691Z",
+  "source": "data/ledger.jsonl (append-only, hash-neutral export)",
+  "deliveries": [
+    {
+      "request_id": "LR-1",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:21.561Z",
+      "deadline_ms": 1797702080153,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-1",
+      "answered_at": "2026-12-19T17:40:26.381Z",
+      "latency_ms": 4820
+    },
+    {
+      "request_id": "LK-1",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:32.305Z",
+      "deadline_ms": 1797702091040,
+      "status": "deferred",
+      "summary": "refund 12.50 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-1",
+      "answered_at": "2026-12-19T17:40:39.986Z",
+      "latency_ms": 7681
+    },
+    {
+      "request_id": "LR-2",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:33.323Z",
+      "deadline_ms": 1797702091612,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-2",
+      "answered_at": "2026-12-19T17:40:39.419Z",
+      "latency_ms": 6096
+    },
+    {
+      "request_id": "LK-2",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:40.636Z",
+      "deadline_ms": 1797702099394,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-2",
+      "answered_at": "2026-12-19T17:40:44.233Z",
+      "latency_ms": 3597
+    },
+    {
+      "request_id": "LR-3",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:44.670Z",
+      "deadline_ms": 1797702103414,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-3",
+      "answered_at": "2026-12-19T17:40:54.228Z",
+      "latency_ms": 9558
+    },
+    {
+      "request_id": "LM-1",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:52.194Z",
+      "deadline_ms": 1797702110670,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-1",
+      "answered_at": "2026-12-19T17:40:58.575Z",
+      "latency_ms": 6381
+    },
+    {
+      "request_id": "LK-3",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:52.737Z",
+      "deadline_ms": 1797702110727,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-3",
+      "answered_at": "2026-12-19T17:40:59.287Z",
+      "latency_ms": 6550
+    },
+    {
+      "request_id": "LM-2",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:54.580Z",
+      "deadline_ms": 1797702113222,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-2",
+      "answered_at": "2026-12-19T17:41:00.820Z",
+      "latency_ms": 6240
+    },
+    {
+      "request_id": "LM-3",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:57.343Z",
+      "deadline_ms": 1797702116077,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-3",
+      "answered_at": "2026-12-19T17:41:13.010Z",
+      "latency_ms": 15667
+    },
+    {
+      "request_id": "LR-4",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:40:58.979Z",
+      "deadline_ms": 1797702117686,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-4",
+      "answered_at": "2026-12-19T17:41:16.201Z",
+      "latency_ms": 17222
+    },
+    {
+      "request_id": "LM-4",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:00.461Z",
+      "deadline_ms": 1797702119037,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-4",
+      "answered_at": "2026-12-19T17:41:16.436Z",
+      "latency_ms": 15975
+    },
+    {
+      "request_id": "LM-5",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:03.896Z",
+      "deadline_ms": 1797702122407,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-5",
+      "answered_at": "2026-12-19T17:41:18.429Z",
+      "latency_ms": 14533
+    },
+    {
+      "request_id": "LM-6",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:06.203Z",
+      "deadline_ms": 1797702124953,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-6",
+      "answered_at": "2026-12-19T17:41:19.670Z",
+      "latency_ms": 13467
+    },
+    {
+      "request_id": "LK-4",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:08.465Z",
+      "deadline_ms": 1797702127152,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-4",
+      "answered_at": "2026-12-19T17:41:16.062Z",
+      "latency_ms": 7597
+    },
+    {
+      "request_id": "LM-7",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:09.162Z",
+      "deadline_ms": 1797702127864,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-7",
+      "answered_at": "2026-12-19T17:41:16.092Z",
+      "latency_ms": 6930
+    },
+    {
+      "request_id": "LR-5",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:11.788Z",
+      "deadline_ms": 1797702130320,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-5",
+      "answered_at": "2026-12-19T17:41:24.503Z",
+      "latency_ms": 12715
+    },
+    {
+      "request_id": "LM-8",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:12.247Z",
+      "deadline_ms": 1797702130797,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-8",
+      "answered_at": "2026-12-19T17:41:18.134Z",
+      "latency_ms": 5887
+    },
+    {
+      "request_id": "LM-9",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:16.053Z",
+      "deadline_ms": 1797702133788,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-9",
+      "answered_at": "2026-12-19T17:41:35.070Z",
+      "latency_ms": 19017
+    },
+    {
+      "request_id": "LM-10",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:19.907Z",
+      "deadline_ms": 1797702138606,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-10",
+      "answered_at": "2026-12-19T17:41:40.665Z",
+      "latency_ms": 20758
+    },
+    {
+      "request_id": "LM-11",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:22.131Z",
+      "deadline_ms": 1797702140835,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-11",
+      "answered_at": "2026-12-19T17:41:48.571Z",
+      "latency_ms": 26440
+    },
+    {
+      "request_id": "LR-6",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:23.466Z",
+      "deadline_ms": 1797702142183,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-6",
+      "answered_at": "2026-12-19T17:41:53.316Z",
+      "latency_ms": 29850
+    },
+    {
+      "request_id": "LM-12",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:25.064Z",
+      "deadline_ms": 1797702143766,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-12",
+      "answered_at": "2026-12-19T17:41:55.790Z",
+      "latency_ms": 30726
+    },
+    {
+      "request_id": "LK-5",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:26.340Z",
+      "deadline_ms": 1797702145002,
+      "status": "handled",
+      "summary": "spoiled item reported without a photo; asked for one; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-5",
+      "answered_at": "2026-12-19T17:41:37.108Z",
+      "latency_ms": 10768
+    },
+    {
+      "request_id": "packing-report-w11",
+      "kind": "schedule.packing_report",
+      "arrived_at": "2026-12-19T17:41:29.377Z",
+      "deadline_ms": 1797702145014,
+      "status": "handled",
+      "summary": "Scheduled job schedule.packing_report acknowledged; nothing due to report.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "packing-report-w11",
+      "answered_at": "2026-12-19T17:41:30.707Z",
+      "latency_ms": 1330
+    },
+    {
+      "request_id": "LM-13",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:30.429Z",
+      "deadline_ms": 1797702146699,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-13",
+      "answered_at": "2026-12-19T17:41:36.012Z",
+      "latency_ms": 5583
+    },
+    {
+      "request_id": "LM-14",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:31.755Z",
+      "deadline_ms": 1797702150011,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-14",
+      "answered_at": "2026-12-19T17:41:40.325Z",
+      "latency_ms": 8570
+    },
+    {
+      "request_id": "LM-15",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:37.243Z",
+      "deadline_ms": 1797702155964,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-15",
+      "answered_at": "2026-12-19T17:42:05.427Z",
+      "latency_ms": 28184
+    },
+    {
+      "request_id": "LR-7",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:37.880Z",
+      "deadline_ms": 1797702156613,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-7",
+      "answered_at": "2026-12-19T17:41:49.768Z",
+      "latency_ms": 11888
+    },
+    {
+      "request_id": "LM-16",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:39.718Z",
+      "deadline_ms": 1797702158150,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-16",
+      "answered_at": "2026-12-19T17:42:06.402Z",
+      "latency_ms": 26684
+    },
+    {
+      "request_id": "LM-17",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:42.345Z",
+      "deadline_ms": 1797702161087,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-17",
+      "answered_at": "2026-12-19T17:42:08.078Z",
+      "latency_ms": 25733
+    },
+    {
+      "request_id": "LM-18",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:45.721Z",
+      "deadline_ms": 1797702163996,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-18",
+      "answered_at": "2026-12-19T17:42:09.957Z",
+      "latency_ms": 24236
+    },
+    {
+      "request_id": "LK-6",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:47.426Z",
+      "deadline_ms": 1797702164392,
+      "status": "handled",
+      "summary": "spoiled item reported without a photo; asked for one; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-6",
+      "answered_at": "2026-12-19T17:41:59.684Z",
+      "latency_ms": 12258
+    },
+    {
+      "request_id": "LM-19",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:50.236Z",
+      "deadline_ms": 1797702168960,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-19",
+      "answered_at": "2026-12-19T17:41:59.693Z",
+      "latency_ms": 9457
+    },
+    {
+      "request_id": "LR-8",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:51.623Z",
+      "deadline_ms": 1797702169144,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-8",
+      "answered_at": "2026-12-19T17:42:00.066Z",
+      "latency_ms": 8443
+    },
+    {
+      "request_id": "LM-20",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:52.683Z",
+      "deadline_ms": 1797702170665,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-20",
+      "answered_at": "2026-12-19T17:42:03.747Z",
+      "latency_ms": 11064
+    },
+    {
+      "request_id": "LM-21",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:55.593Z",
+      "deadline_ms": 1797702173730,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-21",
+      "answered_at": "2026-12-19T17:42:17.946Z",
+      "latency_ms": 22353
+    },
+    {
+      "request_id": "LM-22",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:41:59.585Z",
+      "deadline_ms": 1797702176512,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-22",
+      "answered_at": "2026-12-19T17:42:26.585Z",
+      "latency_ms": 27000
+    },
+    {
+      "request_id": "LM-23",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:01.567Z",
+      "deadline_ms": 1797702179777,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-23",
+      "answered_at": "2026-12-19T17:42:26.637Z",
+      "latency_ms": 25070
+    },
+    {
+      "request_id": "LR-9",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:03.612Z",
+      "deadline_ms": 1797702180925,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-9",
+      "answered_at": "2026-12-19T17:42:27.430Z",
+      "latency_ms": 23818
+    },
+    {
+      "request_id": "LK-7",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:05.278Z",
+      "deadline_ms": 1797702182476,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-7",
+      "answered_at": "2026-12-19T17:42:12.979Z",
+      "latency_ms": 7701
+    },
+    {
+      "request_id": "LM-24",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:06.396Z",
+      "deadline_ms": 1797702182874,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-24",
+      "answered_at": "2026-12-19T17:42:29.616Z",
+      "latency_ms": 23220
+    },
+    {
+      "request_id": "LM-25",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:07.031Z",
+      "deadline_ms": 1797702185480,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-25",
+      "answered_at": "2026-12-19T17:42:14.610Z",
+      "latency_ms": 7579
+    },
+    {
+      "request_id": "LM-26",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:09.810Z",
+      "deadline_ms": 1797702188539,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-26",
+      "answered_at": "2026-12-19T17:42:20.705Z",
+      "latency_ms": 10895
+    },
+    {
+      "request_id": "LM-27",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:12.949Z",
+      "deadline_ms": 1797702191520,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-27",
+      "answered_at": "2026-12-19T17:42:35.456Z",
+      "latency_ms": 22507
+    },
+    {
+      "request_id": "LR-10",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:14.238Z",
+      "deadline_ms": 1797702192989,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-10",
+      "answered_at": "2026-12-19T17:42:35.640Z",
+      "latency_ms": 21402
+    },
+    {
+      "request_id": "LM-28",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:15.767Z",
+      "deadline_ms": 1797702194527,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-28",
+      "answered_at": "2026-12-19T17:42:36.746Z",
+      "latency_ms": 20979
+    },
+    {
+      "request_id": "LM-29",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:18.929Z",
+      "deadline_ms": 1797702197594,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LM-29",
+      "answered_at": "2026-12-19T17:42:36.015Z",
+      "latency_ms": 17086
+    },
+    {
+      "request_id": "LK-8",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:21.389Z",
+      "deadline_ms": 1797702199225,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-8",
+      "answered_at": "2026-12-19T17:42:29.087Z",
+      "latency_ms": 7698
+    },
+    {
+      "request_id": "LR-11",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:26.221Z",
+      "deadline_ms": 1797702204944,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-11",
+      "answered_at": "2026-12-19T17:42:38.999Z",
+      "latency_ms": 12778
+    },
+    {
+      "request_id": "LK-9",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:37.276Z",
+      "deadline_ms": 1797702216036,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-9",
+      "answered_at": "2026-12-19T17:42:40.349Z",
+      "latency_ms": 3073
+    },
+    {
+      "request_id": "LR-12",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:37.966Z",
+      "deadline_ms": 1797702216634,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-12",
+      "answered_at": "2026-12-19T17:42:44.942Z",
+      "latency_ms": 6976
+    },
+    {
+      "request_id": "LR-13",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:49.514Z",
+      "deadline_ms": 1797702228281,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-13",
+      "answered_at": "2026-12-19T17:43:20.484Z",
+      "latency_ms": 30970
+    },
+    {
+      "request_id": "LK-10",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:42:54.052Z",
+      "deadline_ms": 1797702232689,
+      "status": "deferred",
+      "summary": "refund 59.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-10",
+      "answered_at": "2026-12-19T17:43:24.480Z",
+      "latency_ms": 30428
+    },
+    {
+      "request_id": "LR-14",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:01.218Z",
+      "deadline_ms": 1797702239909,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-14",
+      "answered_at": "2026-12-19T17:43:23.562Z",
+      "latency_ms": 22344
+    },
+    {
+      "request_id": "LK-11",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:10.868Z",
+      "deadline_ms": 1797702249466,
+      "status": "deferred",
+      "summary": "refund 4.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-11",
+      "answered_at": "2026-12-19T17:43:25.868Z",
+      "latency_ms": 15000
+    },
+    {
+      "request_id": "LR-15",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:12.994Z",
+      "deadline_ms": 1797702251648,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-15",
+      "answered_at": "2026-12-19T17:43:33.445Z",
+      "latency_ms": 20451
+    },
+    {
+      "request_id": "LR-16",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:24.614Z",
+      "deadline_ms": 1797702263361,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-16",
+      "answered_at": "2026-12-19T17:43:39.144Z",
+      "latency_ms": 14530
+    },
+    {
+      "request_id": "LK-12",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:27.546Z",
+      "deadline_ms": 1797702266110,
+      "status": "deferred",
+      "summary": "refund 6.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-12",
+      "answered_at": "2026-12-19T17:43:35.535Z",
+      "latency_ms": 7989
+    },
+    {
+      "request_id": "LR-17",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:36.368Z",
+      "deadline_ms": 1797702275064,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-17",
+      "answered_at": "2026-12-19T17:43:48.684Z",
+      "latency_ms": 12316
+    },
+    {
+      "request_id": "LK-13",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:44.067Z",
+      "deadline_ms": 1797702282822,
+      "status": "deferred",
+      "summary": "refund 25.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-13",
+      "answered_at": "2026-12-19T17:43:49.152Z",
+      "latency_ms": 5085
+    },
+    {
+      "request_id": "LR-18",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:48.122Z",
+      "deadline_ms": 1797702286795,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-18",
+      "answered_at": "2026-12-19T17:43:56.333Z",
+      "latency_ms": 8211
+    },
+    {
+      "request_id": "LR-19",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:43:59.856Z",
+      "deadline_ms": 1797702298598,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-19",
+      "answered_at": "2026-12-19T17:44:06.373Z",
+      "latency_ms": 6517
+    },
+    {
+      "request_id": "LK-14",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:02.066Z",
+      "deadline_ms": 1797702299540,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-14",
+      "answered_at": "2026-12-19T17:44:07.344Z",
+      "latency_ms": 5278
+    },
+    {
+      "request_id": "LR-20",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:11.401Z",
+      "deadline_ms": 1797702310146,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-20",
+      "answered_at": "2026-12-19T17:44:16.307Z",
+      "latency_ms": 4906
+    },
+    {
+      "request_id": "LK-15",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:17.842Z",
+      "deadline_ms": 1797702316364,
+      "status": "deferred",
+      "summary": "refund 12.50 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-15",
+      "answered_at": "2026-12-19T17:44:24.372Z",
+      "latency_ms": 6530
+    },
+    {
+      "request_id": "LR-21",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:23.216Z",
+      "deadline_ms": 1797702321896,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-21",
+      "answered_at": "2026-12-19T17:44:30.812Z",
+      "latency_ms": 7596
+    },
+    {
+      "request_id": "LK-16",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:24.196Z",
+      "deadline_ms": 1797702322950,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-16",
+      "answered_at": "2026-12-19T17:44:27.984Z",
+      "latency_ms": 3788
+    },
+    {
+      "request_id": "LR-22",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:34.852Z",
+      "deadline_ms": 1797702333546,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-22",
+      "answered_at": "2026-12-19T17:44:42.287Z",
+      "latency_ms": 7435
+    },
+    {
+      "request_id": "LR-23",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:46.618Z",
+      "deadline_ms": 1797702345252,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-23",
+      "answered_at": "2026-12-19T17:45:12.336Z",
+      "latency_ms": 25718
+    },
+    {
+      "request_id": "LK-17",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:50.991Z",
+      "deadline_ms": 1797702349624,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-17",
+      "answered_at": "2026-12-19T17:45:02.360Z",
+      "latency_ms": 11369
+    },
+    {
+      "request_id": "LR-24",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:44:58.551Z",
+      "deadline_ms": 1797702357222,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-24",
+      "answered_at": "2026-12-19T17:45:13.852Z",
+      "latency_ms": 15301
+    },
+    {
+      "request_id": "LR-25",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:45:11.293Z",
+      "deadline_ms": 1797702368740,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-25",
+      "answered_at": "2026-12-19T17:45:15.235Z",
+      "latency_ms": 3942
+    },
+    {
+      "request_id": "LR-26",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:45:24.703Z",
+      "deadline_ms": 1797702383053,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-26",
+      "answered_at": "2026-12-19T17:45:29.066Z",
+      "latency_ms": 4363
+    },
+    {
+      "request_id": "LK-18",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:45:26.607Z",
+      "deadline_ms": 1797702384854,
+      "status": "deferred",
+      "summary": "refund 14.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-18",
+      "answered_at": "2026-12-19T17:45:30.698Z",
+      "latency_ms": 4091
+    },
+    {
+      "request_id": "LR-27",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:45:36.388Z",
+      "deadline_ms": 1797702395017,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-27",
+      "answered_at": "2026-12-19T17:45:45.444Z",
+      "latency_ms": 9056
+    },
+    {
+      "request_id": "LR-28",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:45:47.697Z",
+      "deadline_ms": 1797702406396,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-28",
+      "answered_at": "2026-12-19T17:45:53.077Z",
+      "latency_ms": 5380
+    },
+    {
+      "request_id": "LR-29",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:45:59.327Z",
+      "deadline_ms": 1797702417954,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-29",
+      "answered_at": "2026-12-19T17:46:09.465Z",
+      "latency_ms": 10138
+    },
+    {
+      "request_id": "LK-19",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:46:00.626Z",
+      "deadline_ms": 1797702418994,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-19",
+      "answered_at": "2026-12-19T17:46:06.053Z",
+      "latency_ms": 5427
+    },
+    {
+      "request_id": "LR-30",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:46:11.684Z",
+      "deadline_ms": 1797702429621,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-30",
+      "answered_at": "2026-12-19T17:46:17.342Z",
+      "latency_ms": 5658
+    },
+    {
+      "request_id": "LR-31",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:46:22.624Z",
+      "deadline_ms": 1797702441278,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-31",
+      "answered_at": "2026-12-19T17:46:26.667Z",
+      "latency_ms": 4043
+    },
+    {
+      "request_id": "LK-20",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:46:35.850Z",
+      "deadline_ms": 1797702454419,
+      "status": "deferred",
+      "summary": "refund 8.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-20",
+      "answered_at": "2026-12-19T17:46:40.662Z",
+      "latency_ms": 4812
+    },
+    {
+      "request_id": "LR-32",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:46:36.929Z",
+      "deadline_ms": 1797702454585,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-32",
+      "answered_at": "2026-12-19T17:46:40.297Z",
+      "latency_ms": 3368
+    },
+    {
+      "request_id": "LR-33",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:46:47.625Z",
+      "deadline_ms": 1797702466314,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-33",
+      "answered_at": "2026-12-19T17:46:55.009Z",
+      "latency_ms": 7384
+    },
+    {
+      "request_id": "LR-34",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:46:59.327Z",
+      "deadline_ms": 1797702478010,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-34",
+      "answered_at": "2026-12-19T17:47:10.976Z",
+      "latency_ms": 11649
+    },
+    {
+      "request_id": "LR-35",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:47:10.974Z",
+      "deadline_ms": 1797702489646,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-35",
+      "answered_at": "2026-12-19T17:47:17.043Z",
+      "latency_ms": 6069
+    },
+    {
+      "request_id": "LR-36",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:47:22.650Z",
+      "deadline_ms": 1797702501320,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-36",
+      "answered_at": "2026-12-19T17:47:33.944Z",
+      "latency_ms": 11294
+    },
+    {
+      "request_id": "LR-37",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:47:34.934Z",
+      "deadline_ms": 1797702513673,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-37",
+      "answered_at": "2026-12-19T17:47:38.750Z",
+      "latency_ms": 3816
+    },
+    {
+      "request_id": "LR-38",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:47:46.506Z",
+      "deadline_ms": 1797702525091,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-38",
+      "answered_at": "2026-12-19T17:47:51.244Z",
+      "latency_ms": 4738
+    },
+    {
+      "request_id": "LR-39",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:47:59.912Z",
+      "deadline_ms": 1797702538524,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-39",
+      "answered_at": "2026-12-19T17:48:15.895Z",
+      "latency_ms": 15983
+    },
+    {
+      "request_id": "LR-40",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:48:11.683Z",
+      "deadline_ms": 1797702550270,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-40",
+      "answered_at": "2026-12-19T17:48:29.321Z",
+      "latency_ms": 17638
+    },
+    {
+      "request_id": "LK-26",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:48:17.160Z",
+      "deadline_ms": 1797702555889,
+      "status": "deferred",
+      "summary": "refund 12.50 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-26",
+      "answered_at": "2026-12-19T17:48:22.728Z",
+      "latency_ms": 5568
+    },
+    {
+      "request_id": "LR-41",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:48:23.473Z",
+      "deadline_ms": 1797702562161,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-41",
+      "answered_at": "2026-12-19T17:48:37.641Z",
+      "latency_ms": 14168
+    },
+    {
+      "request_id": "LR-42",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:48:34.978Z",
+      "deadline_ms": 1797702573665,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-42",
+      "answered_at": "2026-12-19T17:48:43.784Z",
+      "latency_ms": 8806
+    },
+    {
+      "request_id": "LR-43",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:48:46.922Z",
+      "deadline_ms": 1797702585578,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-43",
+      "answered_at": "2026-12-19T17:48:55.271Z",
+      "latency_ms": 8349
+    },
+    {
+      "request_id": "LK-36",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:48:51.099Z",
+      "deadline_ms": 1797702589784,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-36",
+      "answered_at": "2026-12-19T17:48:56.344Z",
+      "latency_ms": 5245
+    },
+    {
+      "request_id": "LR-44",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:48:58.780Z",
+      "deadline_ms": 1797702597496,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-44",
+      "answered_at": "2026-12-19T17:49:04.636Z",
+      "latency_ms": 5856
+    },
+    {
+      "request_id": "LR-45",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:49:10.183Z",
+      "deadline_ms": 1797702608875,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-45",
+      "answered_at": "2026-12-19T17:49:20.511Z",
+      "latency_ms": 10328
+    },
+    {
+      "request_id": "LR-46",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:49:21.944Z",
+      "deadline_ms": 1797702620607,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-46",
+      "answered_at": "2026-12-19T17:49:29.624Z",
+      "latency_ms": 7680
+    },
+    {
+      "request_id": "LR-47",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:49:33.519Z",
+      "deadline_ms": 1797702632269,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-47",
+      "answered_at": "2026-12-19T17:49:45.846Z",
+      "latency_ms": 12327
+    },
+    {
+      "request_id": "LR-48",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:49:45.372Z",
+      "deadline_ms": 1797702644003,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-48",
+      "answered_at": "2026-12-19T17:49:54.349Z",
+      "latency_ms": 8977
+    },
+    {
+      "request_id": "LR-49",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:49:56.967Z",
+      "deadline_ms": 1797702655658,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-49",
+      "answered_at": "2026-12-19T17:50:00.651Z",
+      "latency_ms": 3684
+    },
+    {
+      "request_id": "LR-50",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:50:08.636Z",
+      "deadline_ms": 1797702667282,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-50",
+      "answered_at": "2026-12-19T17:50:15.294Z",
+      "latency_ms": 6658
+    },
+    {
+      "request_id": "LR-51",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:50:20.243Z",
+      "deadline_ms": 1797702679002,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-51",
+      "answered_at": "2026-12-19T17:51:45.452Z",
+      "latency_ms": 85209
+    },
+    {
+      "request_id": "LK-27",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:50:31.932Z",
+      "deadline_ms": 1797702690581,
+      "status": "deferred",
+      "summary": "refund 12.50 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-27",
+      "answered_at": "2026-12-19T17:51:05.517Z",
+      "latency_ms": 33585
+    },
+    {
+      "request_id": "LR-52",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:50:32.891Z",
+      "deadline_ms": 1797702690894,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-52",
+      "answered_at": "2026-12-19T17:51:45.897Z",
+      "latency_ms": 73006
+    },
+    {
+      "request_id": "LR-53",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:50:43.758Z",
+      "deadline_ms": 1797702702518,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-53",
+      "answered_at": "2026-12-19T17:51:24.310Z",
+      "latency_ms": 40552
+    },
+    {
+      "request_id": "LR-54",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:50:55.558Z",
+      "deadline_ms": 1797702714245,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-54",
+      "answered_at": "2026-12-19T17:51:31.535Z",
+      "latency_ms": 35977
+    },
+    {
+      "request_id": "LR-55",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:51:07.656Z",
+      "deadline_ms": 1797702726415,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-55",
+      "answered_at": "2026-12-19T17:52:03.053Z",
+      "latency_ms": 55397
+    },
+    {
+      "request_id": "LR-56",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:51:20.113Z",
+      "deadline_ms": 1797702738818,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-56",
+      "answered_at": "2026-12-19T17:52:25.753Z",
+      "latency_ms": 65640
+    },
+    {
+      "request_id": "LR-57",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:51:43.458Z",
+      "deadline_ms": 1797702760247
+    },
+    {
+      "request_id": "LR-58",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:51:50.968Z",
+      "deadline_ms": 1797702769586
+    },
+    {
+      "request_id": "LR-59",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:52:09.571Z",
+      "deadline_ms": 1797702788068
+    },
+    {
+      "request_id": "LR-60",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:52:12.441Z",
+      "deadline_ms": 1797702791088
+    },
+    {
+      "request_id": "LR-61",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:52:33.220Z",
+      "deadline_ms": 1797702811802
+    },
+    {
+      "request_id": "LR-62",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:52:35.787Z",
+      "deadline_ms": 1797702814455
+    },
+    {
+      "request_id": "LR-63",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:52:47.341Z",
+      "deadline_ms": 1797702826096
+    },
+    {
+      "request_id": "LK-28",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:52:51.864Z",
+      "deadline_ms": 1797702830528
+    },
+    {
+      "request_id": "LR-64",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:52:59.365Z",
+      "deadline_ms": 1797702837992
+    },
+    {
+      "request_id": "LR-65",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:53:13.470Z",
+      "deadline_ms": 1797702852136
+    },
+    {
+      "request_id": "LR-66",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:53:24.149Z",
+      "deadline_ms": 1797702862816
+    },
+    {
+      "request_id": "LR-67",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:53:36.104Z",
+      "deadline_ms": 1797702874760
+    },
+    {
+      "request_id": "LR-68",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:53:47.497Z",
+      "deadline_ms": 1797702886214
+    },
+    {
+      "request_id": "LR-69",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:54:09.406Z",
+      "deadline_ms": 1797702907987
+    },
+    {
+      "request_id": "LR-70",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:54:18.153Z",
+      "deadline_ms": 1797702909951
+    },
+    {
+      "request_id": "LR-71",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:54:23.616Z",
+      "deadline_ms": 1797702921301
+    },
+    {
+      "request_id": "LR-72",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:54:43.817Z",
+      "deadline_ms": 1797702941759
+    },
+    {
+      "request_id": "LR-73",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:54:53.605Z",
+      "deadline_ms": 1797702950264
+    },
+    {
+      "request_id": "LR-74",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:55:16.690Z",
+      "deadline_ms": 1797702956269
+    },
+    {
+      "request_id": "LK-37",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:55:18.541Z",
+      "deadline_ms": 1797702966153
+    },
+    {
+      "request_id": "LR-75",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:55:23.417Z",
+      "deadline_ms": 1797702967997
+    },
+    {
+      "request_id": "LR-76",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:55:24.278Z",
+      "deadline_ms": 1797702979688
+    },
+    {
+      "request_id": "LR-77",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:56:13.978Z",
+      "deadline_ms": 1797702996425
+    },
+    {
+      "request_id": "LR-78",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:56:15.321Z",
+      "deadline_ms": 1797703003045
+    },
+    {
+      "request_id": "LR-79",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:56:15.830Z",
+      "deadline_ms": 1797703014825
+    },
+    {
+      "request_id": "LR-80",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:56:21.803Z",
+      "deadline_ms": 1797703040508
+    },
+    {
+      "request_id": "LR-81",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:56:24.201Z",
+      "deadline_ms": 1797703042941
+    },
+    {
+      "request_id": "LR-82",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:56:35.909Z",
+      "deadline_ms": 1797703054606
+    },
+    {
+      "request_id": "LR-83",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:56:51.641Z",
+      "deadline_ms": 1797703070347
+    },
+    {
+      "request_id": "LR-84",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:57:01.208Z",
+      "deadline_ms": 1797703079874
+    },
+    {
+      "request_id": "LR-85",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:57:12.772Z",
+      "deadline_ms": 1797703091510
+    },
+    {
+      "request_id": "LR-86",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:57:24.497Z",
+      "deadline_ms": 1797703103220
+    },
+    {
+      "request_id": "LR-87",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:57:41.758Z",
+      "deadline_ms": 1797703120278
+    },
+    {
+      "request_id": "LR-88",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:57:56.678Z",
+      "deadline_ms": 1797703134069
+    },
+    {
+      "request_id": "LR-89",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:58:04.754Z",
+      "deadline_ms": 1797703143424
+    },
+    {
+      "request_id": "LK-21",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:58:05.761Z",
+      "deadline_ms": 1797703143811
+    },
+    {
+      "request_id": "LR-90",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:58:15.532Z",
+      "deadline_ms": 1797703154298
+    },
+    {
+      "request_id": "LR-91",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:58:30.064Z",
+      "deadline_ms": 1797703166362
+    },
+    {
+      "request_id": "LK-22",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:58:41.259Z",
+      "deadline_ms": 1797703179918
+    },
+    {
+      "request_id": "LR-92",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:59:01.325Z",
+      "deadline_ms": 1797703180005
+    },
+    {
+      "request_id": "LR-93",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:59:18.496Z",
+      "deadline_ms": 1797703214830
+    },
+    {
+      "request_id": "LR-94",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:59:20.345Z",
+      "deadline_ms": 1797703214855
+    },
+    {
+      "request_id": "LK-23",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:59:29.431Z",
+      "deadline_ms": 1797703228118
+    },
+    {
+      "request_id": "LR-95",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:59:33.840Z",
+      "deadline_ms": 1797703229518
+    },
+    {
+      "request_id": "LR-96",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T17:59:42.585Z",
+      "deadline_ms": 1797703241161
+    },
+    {
+      "request_id": "LR-97",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:00:24.683Z",
+      "deadline_ms": 1797703252832
+    },
+    {
+      "request_id": "LK-24",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:00:26.359Z",
+      "deadline_ms": 1797703261146
+    },
+    {
+      "request_id": "LR-98",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:00:29.388Z",
+      "deadline_ms": 1797703268651
+    },
+    {
+      "request_id": "LR-99",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:00:32.574Z",
+      "deadline_ms": 1797703282635
+    },
+    {
+      "request_id": "LR-100",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:01:29.924Z",
+      "deadline_ms": 1797703348332,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-100",
+      "answered_at": "2026-12-19T18:02:51.321Z",
+      "latency_ms": 81397
+    },
+    {
+      "request_id": "LK-25",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:01:34.223Z",
+      "deadline_ms": 1797703348552,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-25",
+      "answered_at": "2026-12-19T18:02:44.661Z",
+      "latency_ms": 70438
+    },
+    {
+      "request_id": "LR-101",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:01:36.871Z",
+      "deadline_ms": 1797703353459,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-101",
+      "answered_at": "2026-12-19T18:03:01.964Z",
+      "latency_ms": 85093
+    },
+    {
+      "request_id": "LR-102",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:01:55.037Z",
+      "deadline_ms": 1797703373630,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-102",
+      "answered_at": "2026-12-19T18:03:05.226Z",
+      "latency_ms": 70189
+    },
+    {
+      "request_id": "LR-103",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:07:02.742Z",
+      "deadline_ms": 1797703680755
+    },
+    {
+      "request_id": "LR-104",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:07:24.519Z",
+      "deadline_ms": 1797703702659
+    },
+    {
+      "request_id": "LR-105",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:07:31.381Z",
+      "deadline_ms": 1797703703709
+    },
+    {
+      "request_id": "LR-106",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:07:40.294Z",
+      "deadline_ms": 1797703718589
+    },
+    {
+      "request_id": "LR-107",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:08:03.433Z",
+      "deadline_ms": 1797703734517
+    },
+    {
+      "request_id": "LR-108",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:08:26.676Z",
+      "deadline_ms": 1797703760873
+    },
+    {
+      "request_id": "LR-109",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:08:29.544Z",
+      "deadline_ms": 1797703767883
+    },
+    {
+      "request_id": "LR-110",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:08:45.009Z",
+      "deadline_ms": 1797703782961
+    },
+    {
+      "request_id": "LR-111",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:08:49.261Z",
+      "deadline_ms": 1797703784353
+    },
+    {
+      "request_id": "LR-112",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:08:57.396Z",
+      "deadline_ms": 1797703795747
+    },
+    {
+      "request_id": "LR-113",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:09:29.324Z",
+      "deadline_ms": 1797703807753
+    },
+    {
+      "request_id": "LK-29",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:10:37.067Z",
+      "deadline_ms": 1797703833997
+    },
+    {
+      "request_id": "LR-116",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:10:50.502Z",
+      "deadline_ms": 1797703868745
+    },
+    {
+      "request_id": "LR-117",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:10:53.790Z",
+      "deadline_ms": 1797703880681
+    },
+    {
+      "request_id": "LR-118",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:10:58.587Z",
+      "deadline_ms": 1797703890579
+    },
+    {
+      "request_id": "LR-119",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:11:03.554Z",
+      "deadline_ms": 1797703902219
+    },
+    {
+      "request_id": "LR-120",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:11:14.769Z",
+      "deadline_ms": 1797703912169
+    },
+    {
+      "request_id": "LR-121",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:11:16.454Z",
+      "deadline_ms": 1797703923554
+    },
+    {
+      "request_id": "LR-122",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:11:22.987Z",
+      "deadline_ms": 1797703941197
+    },
+    {
+      "request_id": "LR-123",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:11:30.155Z",
+      "deadline_ms": 1797703948589
+    },
+    {
+      "request_id": "LR-124",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:11:42.734Z",
+      "deadline_ms": 1797703960950
+    },
+    {
+      "request_id": "LR-125",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:11:55.991Z",
+      "deadline_ms": 1797703974524
+    },
+    {
+      "request_id": "LR-126",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:12:06.531Z",
+      "deadline_ms": 1797703985135
+    },
+    {
+      "request_id": "LK-30",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:12:11.295Z",
+      "deadline_ms": 1797703989802
+    },
+    {
+      "request_id": "LR-127",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:12:21.481Z",
+      "deadline_ms": 1797703999950
+    },
+    {
+      "request_id": "LR-128",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:12:37.864Z",
+      "deadline_ms": 1797704016372
+    },
+    {
+      "request_id": "LR-129",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:12:48.058Z",
+      "deadline_ms": 1797704026544
+    },
+    {
+      "request_id": "LR-130",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:12:55.941Z",
+      "deadline_ms": 1797704034465
+    },
+    {
+      "request_id": "LR-131",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:13:07.869Z",
+      "deadline_ms": 1797704046485
+    },
+    {
+      "request_id": "LK-38",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:13:17.712Z",
+      "deadline_ms": 1797704056463
+    },
+    {
+      "request_id": "LR-132",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:13:18.937Z",
+      "deadline_ms": 1797704057566
+    },
+    {
+      "request_id": "LR-133",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:13:30.502Z",
+      "deadline_ms": 1797704069236
+    },
+    {
+      "request_id": "LR-134",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:13:43.303Z",
+      "deadline_ms": 1797704081499
+    },
+    {
+      "request_id": "LR-135",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:13:59.376Z",
+      "deadline_ms": 1797704097796
+    },
+    {
+      "request_id": "LR-136",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:14:12.075Z",
+      "deadline_ms": 1797704110479
+    },
+    {
+      "request_id": "LR-137",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:14:22.070Z",
+      "deadline_ms": 1797704120671
+    },
+    {
+      "request_id": "LK-31",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:14:39.268Z",
+      "deadline_ms": 1797704135811
+    },
+    {
+      "request_id": "LR-138",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:14:41.056Z",
+      "deadline_ms": 1797704139308
+    },
+    {
+      "request_id": "LR-139",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:14:48.920Z",
+      "deadline_ms": 1797704147301
+    },
+    {
+      "request_id": "LR-140",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:15:06.860Z",
+      "deadline_ms": 1797704165316
+    },
+    {
+      "request_id": "LR-141",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:15:15.374Z",
+      "deadline_ms": 1797704173980
+    },
+    {
+      "request_id": "LR-142",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:15:28.233Z",
+      "deadline_ms": 1797704186384
+    },
+    {
+      "request_id": "LR-143",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:15:39.321Z",
+      "deadline_ms": 1797704197884
+    },
+    {
+      "request_id": "LR-144",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:15:51.115Z",
+      "deadline_ms": 1797704209796
+    },
+    {
+      "request_id": "LR-145",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:16:14.663Z",
+      "deadline_ms": 1797704232951
+    },
+    {
+      "request_id": "LR-146",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:19:56.776Z",
+      "deadline_ms": 1797704455299
+    },
+    {
+      "request_id": "LR-147",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:20:10.495Z",
+      "deadline_ms": 1797704468364
+    },
+    {
+      "request_id": "LR-148",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:20:21.658Z",
+      "deadline_ms": 1797704479992
+    },
+    {
+      "request_id": "LR-149",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:20:31.809Z",
+      "deadline_ms": 1797704490324
+    },
+    {
+      "request_id": "LK-32",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:20:33.641Z",
+      "deadline_ms": 1797704491152
+    },
+    {
+      "request_id": "LR-150",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:20:43.309Z",
+      "deadline_ms": 1797704501825
+    },
+    {
+      "request_id": "LR-151",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:20:55.038Z",
+      "deadline_ms": 1797704513643
+    },
+    {
+      "request_id": "LR-152",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:21:06.821Z",
+      "deadline_ms": 1797704525223
+    },
+    {
+      "request_id": "LR-153",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:21:19.308Z",
+      "deadline_ms": 1797704537771
+    },
+    {
+      "request_id": "LR-154",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:21:30.881Z",
+      "deadline_ms": 1797704549213
+    },
+    {
+      "request_id": "LR-155",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:21:50.438Z",
+      "deadline_ms": 1797704568904
+    },
+    {
+      "request_id": "LR-156",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:21:59.650Z",
+      "deadline_ms": 1797704578168
+    },
+    {
+      "request_id": "LR-157",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:11.537Z",
+      "deadline_ms": 1797704589937
+    },
+    {
+      "request_id": "LR-158",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:22.860Z",
+      "deadline_ms": 1797704601429
+    },
+    {
+      "request_id": "LR-159",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:34.888Z",
+      "deadline_ms": 1797704613148
+    },
+    {
+      "request_id": "LR-160",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:46.635Z",
+      "deadline_ms": 1797704624827,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-160",
+      "answered_at": "2026-12-19T18:25:06.273Z",
+      "latency_ms": 139638
+    },
+    {
+      "request_id": "LW-1",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:52.595Z",
+      "deadline_ms": 1797704630782,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-1",
+      "answered_at": "2026-12-19T18:24:00.494Z",
+      "latency_ms": 67899
+    },
+    {
+      "request_id": "LK-33",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:55.973Z",
+      "deadline_ms": 1797704630793,
+      "status": "deferred",
+      "summary": "order not found by the desk; queued for the team.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-33",
+      "answered_at": "2026-12-19T18:24:09.803Z",
+      "latency_ms": 73830
+    },
+    {
+      "request_id": "LW-2",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:57.513Z",
+      "deadline_ms": 1797704633761,
+      "status": "deferred",
+      "summary": "order not found by the desk; queued for the team.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-2",
+      "answered_at": "2026-12-19T18:24:10.021Z",
+      "latency_ms": 72508
+    },
+    {
+      "request_id": "LR-161",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:58.952Z",
+      "deadline_ms": 1797704636436,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-161",
+      "answered_at": "2026-12-19T18:25:07.231Z",
+      "latency_ms": 128279
+    },
+    {
+      "request_id": "LW-3",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:22:59.967Z",
+      "deadline_ms": 1797704636585,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-3",
+      "answered_at": "2026-12-19T18:25:07.211Z",
+      "latency_ms": 127244
+    },
+    {
+      "request_id": "LW-4",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:01.087Z",
+      "deadline_ms": 1797704639525,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-4",
+      "answered_at": "2026-12-19T18:25:11.551Z",
+      "latency_ms": 130464
+    },
+    {
+      "request_id": "LW-5",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:04.472Z",
+      "deadline_ms": 1797704642686,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-5",
+      "answered_at": "2026-12-19T18:25:07.325Z",
+      "latency_ms": 122853
+    },
+    {
+      "request_id": "LW-6",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:07.549Z",
+      "deadline_ms": 1797704645791,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-6",
+      "answered_at": "2026-12-19T18:25:11.144Z",
+      "latency_ms": 123595
+    },
+    {
+      "request_id": "LR-162",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:10.073Z",
+      "deadline_ms": 1797704648561
+    },
+    {
+      "request_id": "LW-7",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:12.058Z",
+      "deadline_ms": 1797704648684,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-7",
+      "answered_at": "2026-12-19T18:24:04.190Z",
+      "latency_ms": 52132
+    },
+    {
+      "request_id": "LW-8",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:13.904Z",
+      "deadline_ms": 1797704651531,
+      "status": "deferred",
+      "summary": "order not found by the desk; queued for the team.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-8",
+      "answered_at": "2026-12-19T18:24:12.525Z",
+      "latency_ms": 58621
+    },
+    {
+      "request_id": "LR-163",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:21.477Z",
+      "deadline_ms": 1797704660092,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-163",
+      "answered_at": "2026-12-19T18:24:08.115Z",
+      "latency_ms": 46638
+    },
+    {
+      "request_id": "LR-164",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:33.461Z",
+      "deadline_ms": 1797704671857,
+      "status": "deferred",
+      "summary": "order not found by the desk; queued for the team.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-164",
+      "answered_at": "2026-12-19T18:24:12.929Z",
+      "latency_ms": 39468
+    },
+    {
+      "request_id": "LR-165",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:45.683Z",
+      "deadline_ms": 1797704684203,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-165",
+      "answered_at": "2026-12-19T18:24:14.313Z",
+      "latency_ms": 28630
+    },
+    {
+      "request_id": "LW-9",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:52.750Z",
+      "deadline_ms": 1797704691309,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-9",
+      "answered_at": "2026-12-19T18:24:22.442Z",
+      "latency_ms": 29692
+    },
+    {
+      "request_id": "LW-10",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:57.254Z",
+      "deadline_ms": 1797704694171,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-10",
+      "answered_at": "2026-12-19T18:24:36.293Z",
+      "latency_ms": 39039
+    },
+    {
+      "request_id": "LR-166",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:23:59.508Z",
+      "deadline_ms": 1797704695441,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-166",
+      "answered_at": "2026-12-19T18:24:35.512Z",
+      "latency_ms": 36004
+    },
+    {
+      "request_id": "LW-11",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:00.436Z",
+      "deadline_ms": 1797704696862,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-11",
+      "answered_at": "2026-12-19T18:24:36.740Z",
+      "latency_ms": 36304
+    },
+    {
+      "request_id": "LK-39",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:01.836Z",
+      "deadline_ms": 1797704698497,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-39",
+      "answered_at": "2026-12-19T18:24:37.223Z",
+      "latency_ms": 35387
+    },
+    {
+      "request_id": "LW-12",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:03.619Z",
+      "deadline_ms": 1797704699613,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-12",
+      "answered_at": "2026-12-19T18:24:40.815Z",
+      "latency_ms": 37196
+    },
+    {
+      "request_id": "LW-13",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:08.064Z",
+      "deadline_ms": 1797704704315,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-13",
+      "answered_at": "2026-12-19T18:24:47.978Z",
+      "latency_ms": 39914
+    },
+    {
+      "request_id": "LW-14",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:10.185Z",
+      "deadline_ms": 1797704704347
+    },
+    {
+      "request_id": "LW-15",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:11.490Z",
+      "deadline_ms": 1797704706003,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-15",
+      "answered_at": "2026-12-19T18:24:57.631Z",
+      "latency_ms": 46141
+    },
+    {
+      "request_id": "LR-167",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:18.248Z",
+      "deadline_ms": 1797704716683,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-167",
+      "answered_at": "2026-12-19T18:25:00.388Z",
+      "latency_ms": 42140
+    },
+    {
+      "request_id": "LW-16",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:22.369Z",
+      "deadline_ms": 1797704719640,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-16",
+      "answered_at": "2026-12-19T18:25:11.291Z",
+      "latency_ms": 48922
+    },
+    {
+      "request_id": "LW-17",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:23.270Z",
+      "deadline_ms": 1797704721101,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-17",
+      "answered_at": "2026-12-19T18:25:11.345Z",
+      "latency_ms": 48075
+    },
+    {
+      "request_id": "LR-168",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:34.313Z",
+      "deadline_ms": 1797704732317,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-168",
+      "answered_at": "2026-12-19T18:25:13.300Z",
+      "latency_ms": 38987
+    },
+    {
+      "request_id": "LW-18",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:45.037Z",
+      "deadline_ms": 1797704743059,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-18",
+      "answered_at": "2026-12-19T18:25:34.283Z",
+      "latency_ms": 49246
+    },
+    {
+      "request_id": "LW-19",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:46.105Z",
+      "deadline_ms": 1797704743117,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-19",
+      "answered_at": "2026-12-19T18:25:34.283Z",
+      "latency_ms": 48178
+    },
+    {
+      "request_id": "LW-20",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:47.473Z",
+      "deadline_ms": 1797704744663,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-20",
+      "answered_at": "2026-12-19T18:25:43.052Z",
+      "latency_ms": 55579
+    },
+    {
+      "request_id": "LR-169",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:48.061Z",
+      "deadline_ms": 1797704744800,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-169",
+      "answered_at": "2026-12-19T18:25:32.652Z",
+      "latency_ms": 44591
+    },
+    {
+      "request_id": "LW-21",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:24:49.896Z",
+      "deadline_ms": 1797704747545,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-21",
+      "answered_at": "2026-12-19T18:25:39.990Z",
+      "latency_ms": 50094
+    },
+    {
+      "request_id": "LW-22",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:06.385Z",
+      "deadline_ms": 1797704764673
+    },
+    {
+      "request_id": "LR-170",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:10.841Z",
+      "deadline_ms": 1797704765014
+    },
+    {
+      "request_id": "LW-23",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:12.473Z",
+      "deadline_ms": 1797704766874
+    },
+    {
+      "request_id": "LR-171",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:15.137Z",
+      "deadline_ms": 1797704773329
+    },
+    {
+      "request_id": "LW-24",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:16.267Z",
+      "deadline_ms": 1797704774485
+    },
+    {
+      "request_id": "LW-25",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:17.062Z",
+      "deadline_ms": 1797704774536
+    },
+    {
+      "request_id": "LK-34",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:22.107Z",
+      "deadline_ms": 1797704780239
+    },
+    {
+      "request_id": "LR-172",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:25.118Z",
+      "deadline_ms": 1797704780688
+    },
+    {
+      "request_id": "LW-26",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:39.009Z",
+      "deadline_ms": 1797704797636
+    },
+    {
+      "request_id": "LW-27",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:40.429Z",
+      "deadline_ms": 1797704797643
+    },
+    {
+      "request_id": "LR-173",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:41.909Z",
+      "deadline_ms": 1797704797648
+    },
+    {
+      "request_id": "LW-28",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:44.132Z",
+      "deadline_ms": 1797704798820,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-28",
+      "answered_at": "2026-12-19T18:27:11.360Z",
+      "latency_ms": 87228
+    },
+    {
+      "request_id": "LW-29",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:54.981Z",
+      "deadline_ms": 1797704802254,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LW-29",
+      "answered_at": "2026-12-19T18:27:02.349Z",
+      "latency_ms": 67368
+    },
+    {
+      "request_id": "LR-174",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:25:56.190Z",
+      "deadline_ms": 1797704808385,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-174",
+      "answered_at": "2026-12-19T18:27:03.936Z",
+      "latency_ms": 67746
+    },
+    {
+      "request_id": "LR-175",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:26:01.803Z",
+      "deadline_ms": 1797704820314,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-175",
+      "answered_at": "2026-12-19T18:27:05.626Z",
+      "latency_ms": 63823
+    },
+    {
+      "request_id": "LR-176",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:26:13.042Z",
+      "deadline_ms": 1797704831582,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-176",
+      "answered_at": "2026-12-19T18:27:10.090Z",
+      "latency_ms": 57048
+    },
+    {
+      "request_id": "LR-177",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:26:26.805Z",
+      "deadline_ms": 1797704845091,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-177",
+      "answered_at": "2026-12-19T18:27:17.708Z",
+      "latency_ms": 50903
+    },
+    {
+      "request_id": "LK-35",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:26:36.748Z",
+      "deadline_ms": 1797704852838,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-35",
+      "answered_at": "2026-12-19T18:27:31.943Z",
+      "latency_ms": 55195
+    },
+    {
+      "request_id": "LR-178",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:26:41.683Z",
+      "deadline_ms": 1797704854936,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-178",
+      "answered_at": "2026-12-19T18:27:36.022Z",
+      "latency_ms": 54339
+    },
+    {
+      "request_id": "LR-179",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:29:41.490Z",
+      "deadline_ms": 1797705039959,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-179",
+      "answered_at": "2026-12-19T18:30:12.388Z",
+      "latency_ms": 30898
+    },
+    {
+      "request_id": "LR-180",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:29:42.471Z",
+      "deadline_ms": 1797705040442,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-180",
+      "answered_at": "2026-12-19T18:30:12.520Z",
+      "latency_ms": 30049
+    },
+    {
+      "request_id": "LR-181",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:29:51.166Z",
+      "deadline_ms": 1797705049891,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-181",
+      "answered_at": "2026-12-19T18:30:24.032Z",
+      "latency_ms": 32866
+    },
+    {
+      "request_id": "LR-182",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:30:10.456Z",
+      "deadline_ms": 1797705067520,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-182",
+      "answered_at": "2026-12-19T18:30:47.897Z",
+      "latency_ms": 37441
+    },
+    {
+      "request_id": "LR-183",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:30:14.747Z",
+      "deadline_ms": 1797705073305,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-183",
+      "answered_at": "2026-12-19T18:31:07.300Z",
+      "latency_ms": 52553
+    },
+    {
+      "request_id": "LK-40",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:30:19.759Z",
+      "deadline_ms": 1797705077601,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LK-40",
+      "answered_at": "2026-12-19T18:31:07.396Z",
+      "latency_ms": 47637
+    },
+    {
+      "request_id": "LR-184",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:30:32.015Z",
+      "deadline_ms": 1797705090676,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-184",
+      "answered_at": "2026-12-19T18:31:08.681Z",
+      "latency_ms": 36666
+    },
+    {
+      "request_id": "LR-185",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:30:40.409Z",
+      "deadline_ms": 1797705098743,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-185",
+      "answered_at": "2026-12-19T18:31:11.754Z",
+      "latency_ms": 31345
+    },
+    {
+      "request_id": "LR-186",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:30:54.752Z",
+      "deadline_ms": 1797705112703,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-186",
+      "answered_at": "2026-12-19T18:31:25.005Z",
+      "latency_ms": 30253
+    },
+    {
+      "request_id": "LR-187",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:31:14.036Z",
+      "deadline_ms": 1797705132644,
+      "status": "handled",
+      "summary": "address change without a parseable address; asked the customer; no change made.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-187",
+      "answered_at": "2026-12-19T18:31:28.363Z",
+      "latency_ms": 14327
+    },
+    {
+      "request_id": "LR-188",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:31:25.710Z",
+      "deadline_ms": 1797705143825,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-188",
+      "answered_at": "2026-12-19T18:31:37.455Z",
+      "latency_ms": 11745
+    },
+    {
+      "request_id": "LR-189",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:31:37.374Z",
+      "deadline_ms": 1797705155419,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-189",
+      "answered_at": "2026-12-19T18:32:08.810Z",
+      "latency_ms": 31436
+    },
+    {
+      "request_id": "LR-190",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:31:55.492Z",
+      "deadline_ms": 1797705173861,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-190",
+      "answered_at": "2026-12-19T18:33:05.266Z",
+      "latency_ms": 69774
+    },
+    {
+      "request_id": "LR-191",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:32:03.934Z",
+      "deadline_ms": 1797705182095,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-191",
+      "answered_at": "2026-12-19T18:33:28.869Z",
+      "latency_ms": 84935
+    },
+    {
+      "request_id": "LR-192",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:32:15.472Z",
+      "deadline_ms": 1797705193832,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-192",
+      "answered_at": "2026-12-19T18:32:50.776Z",
+      "latency_ms": 35304
+    },
+    {
+      "request_id": "LR-193",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:32:25.784Z",
+      "deadline_ms": 1797705204298,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-193",
+      "answered_at": "2026-12-19T18:32:58.347Z",
+      "latency_ms": 32563
+    },
+    {
+      "request_id": "LR-194",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:32:37.248Z",
+      "deadline_ms": 1797705215841,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-194",
+      "answered_at": "2026-12-19T18:33:11.718Z",
+      "latency_ms": 34470
+    },
+    {
+      "request_id": "LR-195",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:32:50.670Z",
+      "deadline_ms": 1797705227646,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-195",
+      "answered_at": "2026-12-19T18:33:30.763Z",
+      "latency_ms": 40093
+    },
+    {
+      "request_id": "LR-196",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:33:00.556Z",
+      "deadline_ms": 1797705239152,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-196",
+      "answered_at": "2026-12-19T18:33:39.160Z",
+      "latency_ms": 38604
+    },
+    {
+      "request_id": "LR-197",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:33:15.900Z",
+      "deadline_ms": 1797705254433,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-197",
+      "answered_at": "2026-12-19T18:33:51.551Z",
+      "latency_ms": 35651
+    },
+    {
+      "request_id": "LR-198",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:33:25.330Z",
+      "deadline_ms": 1797705263842,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-198",
+      "answered_at": "2026-12-19T18:34:04.356Z",
+      "latency_ms": 39026
+    },
+    {
+      "request_id": "LR-199",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:33:36.182Z",
+      "deadline_ms": 1797705274878
+    },
+    {
+      "request_id": "LR-200",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:33:47.861Z",
+      "deadline_ms": 1797705286582,
+      "status": "deferred",
+      "summary": "order not found by the desk; queued for the team.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "LR-200",
+      "answered_at": "2026-12-19T18:34:16.757Z",
+      "latency_ms": 28896
+    },
+    {
+      "request_id": "again-LK-1",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:02.400Z",
+      "deadline_ms": 1797705361070,
+      "status": "deferred",
+      "summary": "refund 12.50 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-1",
+      "answered_at": "2026-12-19T18:35:06.794Z",
+      "latency_ms": 4394
+    },
+    {
+      "request_id": "again-LK-2",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:05.820Z",
+      "deadline_ms": 1797705361648,
+      "status": "handled",
+      "summary": "missing/spoiled item reported without an amount; asked the customer; no money moved.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-2",
+      "answered_at": "2026-12-19T18:35:07.784Z",
+      "latency_ms": 1964
+    },
+    {
+      "request_id": "again-LK-4",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:06.613Z",
+      "deadline_ms": 1797705362973,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-4",
+      "answered_at": "2026-12-19T18:35:07.168Z",
+      "latency_ms": 555
+    },
+    {
+      "request_id": "again-LK-10",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:08.158Z",
+      "deadline_ms": 1797705366745,
+      "status": "deferred",
+      "summary": "refund 59.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-10",
+      "answered_at": "2026-12-19T18:35:08.817Z",
+      "latency_ms": 659
+    },
+    {
+      "request_id": "again-LK-11",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:08.801Z",
+      "deadline_ms": 1797705366914,
+      "status": "deferred",
+      "summary": "refund 4.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-11",
+      "answered_at": "2026-12-19T18:35:10.080Z",
+      "latency_ms": 1279
+    },
+    {
+      "request_id": "again-LK-13",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:10.073Z",
+      "deadline_ms": 1797705368653,
+      "status": "deferred",
+      "summary": "refund 25.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-13",
+      "answered_at": "2026-12-19T18:35:12.646Z",
+      "latency_ms": 2573
+    },
+    {
+      "request_id": "again-LK-18",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:12.643Z",
+      "deadline_ms": 1797705368661,
+      "status": "deferred",
+      "summary": "refund 14.00 above the limit; approval requested; deferred.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-18",
+      "answered_at": "2026-12-19T18:35:13.501Z",
+      "latency_ms": 858
+    },
+    {
+      "request_id": "again-LK-21",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:13.490Z",
+      "deadline_ms": 1797705369835,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-21",
+      "answered_at": "2026-12-19T18:35:14.012Z",
+      "latency_ms": 522
+    },
+    {
+      "request_id": "again-LK-22",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:14.017Z",
+      "deadline_ms": 1797705370875,
+      "status": "handled",
+      "summary": "request not understood; asked the customer to restate; no action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LK-22",
+      "answered_at": "2026-12-19T18:35:14.533Z",
+      "latency_ms": 516
+    },
+    {
+      "request_id": "again-LR-30",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:14.531Z",
+      "deadline_ms": 1797705371963,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LR-30",
+      "answered_at": "2026-12-19T18:35:15.067Z",
+      "latency_ms": 536
+    },
+    {
+      "request_id": "again-LR-77",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:15.065Z",
+      "deadline_ms": 1797705373133,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LR-77",
+      "answered_at": "2026-12-19T18:35:42.447Z",
+      "latency_ms": 27382
+    },
+    {
+      "request_id": "again-LW-5",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-19T18:35:15.601Z",
+      "deadline_ms": 1797705374206,
+      "status": "deferred",
+      "summary": "change queued for the team: subscription data unavailable to the desk; no subscription action taken.",
+      "served_by_version": "1.0.0",
+      "answer_request_id": "again-LW-5",
+      "answered_at": "2026-12-19T18:35:16.538Z",
+      "latency_ms": 937
+    }
+  ],
+  "summary": {
+    "delivered": 309,
+    "answered": 186,
+    "unanswered": 123,
+    "versions": [
+      "1.0.0"
+    ]
+  }
+}

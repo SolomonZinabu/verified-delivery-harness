@@ -1,0 +1,193 @@
+{
+  "run_id": "01a28aa3-591b-76a2-ab66-dfa16659d3c5",
+  "exported_at": "2026-12-19T19:41:11.690Z",
+  "source": "data/ledger.jsonl (append-only, hash-neutral export)",
+  "deliveries": [
+    {
+      "request_id": "TK-131",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:33:02.941Z",
+      "deadline_ms": 1797622505221
+    },
+    {
+      "request_id": "TK-101",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:33:08.477Z",
+      "deadline_ms": 1797622510760
+    },
+    {
+      "request_id": "TK-102",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:33:21.542Z",
+      "deadline_ms": 1797622523530
+    },
+    {
+      "request_id": "TK-103",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:33:33.236Z",
+      "deadline_ms": 1797622535382
+    },
+    {
+      "request_id": "TK-104",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:33:50.011Z",
+      "deadline_ms": 1797622551838
+    },
+    {
+      "request_id": "TK-132",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:34:00.121Z",
+      "deadline_ms": 1797622562333
+    },
+    {
+      "request_id": "TK-105",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:34:05.605Z",
+      "deadline_ms": 1797622567888
+    },
+    {
+      "request_id": "TK-106",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:34:16.721Z",
+      "deadline_ms": 1797622578999
+    },
+    {
+      "request_id": "TK-107",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:35:05.100Z",
+      "deadline_ms": 1797622626932
+    },
+    {
+      "request_id": "TK-118",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:35:10.443Z",
+      "deadline_ms": 1797622632722
+    },
+    {
+      "request_id": "TK-108",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:35:21.274Z",
+      "deadline_ms": 1797622643556
+    },
+    {
+      "request_id": "TK-133",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:35:33.131Z",
+      "deadline_ms": 1797622655412
+    },
+    {
+      "request_id": "TK-109",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:35:52.639Z",
+      "deadline_ms": 1797622674589
+    },
+    {
+      "request_id": "TK-119",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:36:00.154Z",
+      "deadline_ms": 1797622682428
+    },
+    {
+      "request_id": "TK-110",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:36:05.669Z",
+      "deadline_ms": 1797622687932
+    },
+    {
+      "request_id": "TK-134",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:36:16.754Z",
+      "deadline_ms": 1797622699035
+    },
+    {
+      "request_id": "TK-111",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:37:05.053Z",
+      "deadline_ms": 1797622747323
+    },
+    {
+      "request_id": "TK-112",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:37:10.468Z",
+      "deadline_ms": 1797622752744
+    },
+    {
+      "request_id": "TK-113",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:37:21.344Z",
+      "deadline_ms": 1797622763606
+    },
+    {
+      "request_id": "TK-114",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:37:33.177Z",
+      "deadline_ms": 1797622775448
+    },
+    {
+      "request_id": "TK-115",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:37:55.049Z",
+      "deadline_ms": 1797622796500
+    },
+    {
+      "request_id": "TK-116",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:38:02.901Z",
+      "deadline_ms": 1797622804976
+    },
+    {
+      "request_id": "TK-117",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:38:51.443Z",
+      "deadline_ms": 1797622809764
+    },
+    {
+      "request_id": "TK-135",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:38:51.850Z",
+      "deadline_ms": 1797622819493
+    },
+    {
+      "request_id": "TK-120",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:39:05.119Z",
+      "deadline_ms": 1797622867380
+    },
+    {
+      "request_id": "TK-121",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:39:10.488Z",
+      "deadline_ms": 1797622872769
+    },
+    {
+      "request_id": "TK-136",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:39:21.381Z",
+      "deadline_ms": 1797622883642
+    },
+    {
+      "request_id": "TK-137",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:46:38.336Z",
+      "deadline_ms": 1797623320587
+    },
+    {
+      "request_id": "TK-122",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:47:00.859Z",
+      "deadline_ms": 1797623342986
+    },
+    {
+      "request_id": "TK-123",
+      "kind": "ticket.created",
+      "arrived_at": "2026-12-18T19:47:19.200Z",
+      "deadline_ms": 1797623360395
+    }
+  ],
+  "summary": {
+    "delivered": 30,
+    "answered": 0,
+    "unanswered": 30,
+    "versions": []
+  }
+}

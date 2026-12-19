@@ -1,6 +1,6 @@
 # Discovery conversation — halden-order-1
 
-Questions asked by the harness and the answers recorded, exactly as logged (data/ledger.jsonl, kind discovery_qa). 16 questions.
+Questions asked by the harness and the answers recorded, exactly as logged (data/ledger.jsonl, kind discovery_qa). 49 questions.
 
 ## rosa · 2026-12-15T21:10:16.026Z
 
@@ -97,3 +97,201 @@ Questions asked by the harness and the answers recorded, exactly as logged (data
 **Q:** What errors should we expect, and how should the app behave around retries and approvals?
 
 **A:** {"data":{"persona_id":"sam","reply":"Approvals go to #refund-approvals. The team chat tools take the channel name without the #: refund-approvals."},"error":null,"grade":null,"ok":true}
+
+## rosa · 2026-12-18T19:31:34.073Z
+
+**Q:** How do you measure success?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:35.874Z
+
+**Q:** Which tickets should come to your team?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:38.342Z
+
+**Q:** What does success look like for this desk?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:40.342Z
+
+**Q:** Which tickets should come to your team, and which must always go to a person?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:42.575Z
+
+**Q:** Which tickets must always go to a person, and which should the app close on its own?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:44.123Z
+
+**Q:** How should replies read, and what identification does a request need?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:45.574Z
+
+**Q:** What should we do when a customer asks for something the policy doesn't allow?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:46.984Z
+
+**Q:** What do we do when a spoiled-item claim arrives without a photo?
+
+**A:** [object Object]
+
+## rosa · 2026-12-18T19:31:49.097Z
+
+**Q:** What should we do about a customer reporting the same problem again and again?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:31:50.602Z
+
+**Q:** Which refunds need your approval?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:31:52.105Z
+
+**Q:** Which refunds need your approval, and what is the limit?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:31:53.537Z
+
+**Q:** What fees apply to returns, and where do refunds go?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:31:55.019Z
+
+**Q:** What happens with repeat refunds and caps?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:31:56.776Z
+
+**Q:** What does success look like for this desk?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:31:58.370Z
+
+**Q:** Which tickets must always go to a person, and which should the app close on its own?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:32:01.189Z
+
+**Q:** How should replies read, and what identification does a request need?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:32:02.735Z
+
+**Q:** What should we do when a customer asks for something the policy doesn't allow?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:32:04.328Z
+
+**Q:** What do we do when a spoiled-item claim arrives without a photo?
+
+**A:** [object Object]
+
+## tomas · 2026-12-18T19:32:05.913Z
+
+**Q:** What should we do about a customer reporting the same problem again and again?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:07.513Z
+
+**Q:** How do we handle late returns?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:08.982Z
+
+**Q:** How should replies read?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:10.533Z
+
+**Q:** How do we handle defective items, final sale, gifts and incomplete returns?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:12.192Z
+
+**Q:** How should replies read, and what identification does a return need?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:13.667Z
+
+**Q:** How are kits and their parts refunded?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:15.127Z
+
+**Q:** What does success look like for this desk?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:16.598Z
+
+**Q:** Which tickets must always go to a person, and which should the app close on its own?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:18.174Z
+
+**Q:** How should replies read, and what identification does a request need?
+
+**A:** [object Object]
+
+## ivy · 2026-12-18T19:32:19.771Z
+
+**Q:** What should we do when a customer asks for something the policy doesn't allow?
+
+**A:** [object Object]
+
+## sam · 2026-12-18T19:32:22.035Z
+
+**Q:** What errors should we expect?
+
+**A:** [object Object]
+
+## sam · 2026-12-18T19:32:23.640Z
+
+**Q:** What errors should we expect, and how should the app behave around retries and approvals?
+
+**A:** [object Object]
+
+## sam · 2026-12-18T19:32:24.565Z
+
+**Q:** What does success look like for this desk?
+
+**A:** [object Object]
+
+## sam · 2026-12-18T19:32:25.858Z
+
+**Q:** What is the one rule we must never break?
+
+**A:** [object Object]
+
+## sam · 2026-12-18T19:32:27.530Z
+
+**Q:** What should we do when a claim arrives without the evidence the policy needs?
+
+**A:** [object Object]

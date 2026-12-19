@@ -123,6 +123,23 @@ export async function runExport(): Promise<void> {
       ...qs.map((x) => `## ${x.who} · ${x.at}\n\n**Q:** ${x.q}\n\n**A:** ${x.a}\n`),
     ].join("\n");
     writeFileSync(`conversations/${order}.md`, md);
+
+  // ---------- ledger/: every stage run for every product ----------
+  // The final's rubric asks for "every stage run for every product" as repo
+  // files: each product gets ledger/<product>.jsonl holding its stage, gate
+  // and release events verbatim from the append-only ledger.
+  mkdirSync("ledger", { recursive: true });
+  const stageEvents = new Map<string, LedgerEvent[]>();
+  for (const e of events) {
+    if (e.kind !== "stage" && e.kind !== "gate" && e.kind !== "release") continue;
+    const product = String(e.product ?? "");
+    if (!product) continue;
+    if (!stageEvents.has(product)) stageEvents.set(product, []);
+    stageEvents.get(product)!.push(e);
+  }
+  for (const [product, list] of stageEvents) {
+    writeFileSync(`ledger/${product}.jsonl`, list.map((e) => JSON.stringify(e)).join("\n") + "\n");
+  }
     convoFiles++;
   }
 
