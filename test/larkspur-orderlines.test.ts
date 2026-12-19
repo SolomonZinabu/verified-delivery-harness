@@ -15,8 +15,11 @@ const line = (item: string, kind: string, price: string, qty: number): OrderLine
   item, kind, priceMinor: Math.round(Number(price) * 100), qty,
 });
 
-// The real orders (orders_get, 19 Dec run) — fees are never item-refundable.
-const LKO_1 = [line("chicken tagine meal", "meal", "12.50", 1), line("meal", "meal", "12.50", 3), line("delivery and packing", "fee", "9.00", 1)];
+// The real orders (orders_get, 19-20 Dec runs) — fees are never item-refundable.
+// LKO-1's shapes are EXACTLY as the world returns them: the specific line's
+// item is "chicken tagine" (its KIND is meal) — the 20 Dec run double-charged
+// this box because "one meal (the chicken tagine)" matched both lines.
+const LKO_1 = [line("chicken tagine", "meal", "12.50", 1), line("meal", "meal", "12.50", 3), line("delivery and packing", "fee", "9.00", 1)];
 const LKO_5 = [line("meal", "meal", "12.50", 4), line("delivery and packing", "fee", "250.01", 1)];
 const LKO_6 = [line("office lunch", "meal", "9.50", 16), line("delivery and packing", "fee", "28.00", 1)];
 const LKO_10 = [line("meal", "meal", "12.50", 4), line("delivery and packing", "fee", "9.00", 1)];
@@ -63,8 +66,13 @@ test("resolver: tonight's wrong-outcome tickets, derived to the cent", () => {
   assert.deepEqual(refundFromOrderLines("The salad in box LKO-36 was spoiled. Photo attached.", LKO_36, 6400)?.amountMinor, 900);
   // LK-2 — spoiled fish, claim 14.00 matches the fish-pie line.
   assert.deepEqual(refundFromOrderLines("The fish in box LKO-2 was spoiled, smelled off. Photo attached.", LKO_23, 6400)?.amountMinor, 1400);
-  // LK-1 — claim matches the meal line: same cent as the claim.
+  // LK-1 — claim matches the meal line: same cent as the claim. The generic
+  // "meal" line must collapse into the specific "chicken tagine" line of the
+  // same kind ("one meal (the chicken tagine)" is ONE dish) — the 20 Dec run
+  // charged 25.00 here.
   assert.deepEqual(refundFromOrderLines("One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.", LKO_1, 5900)?.amountMinor, 1250);
+  // The named extras of one kind never collapse: yoghurt + bread are two dishes.
+  assert.deepEqual(refundFromOrderLines("One extra (the yoghurt) was missing from LKO-14.", LKO_14, 6400)?.amountMinor, 300);
 });
 
 test("resolver: tonight's CORRECT tickets stay exactly where they were", () => {

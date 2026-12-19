@@ -223,12 +223,25 @@ export function refundFromOrderLines(
     }
     if (matched.size > 0) hits.push({ line, matched, qty: lineQty });
   }
-  // The same dish can be described twice — "one meal (the chicken tagine)"
-  // matches BOTH the generic meal line and the chicken-tagine line. A shared
-  // matched word means one dish, not two: the more specific line (more
-  // matched words) wins and the generic one never double-charges it.
+  // The same dish can be described twice. Two rules collapse the duplicates:
+  // (1) a shared matched word means one dish, not two ("chicken tagine meal"
+  // vs "meal" both matching "one meal, the chicken tagine"); (2) a GENERIC
+  // line — item name equal to its own kind, like "meal"/meal — always loses
+  // to a more specific matched line of the same kind: the generic word in
+  // the customer's sentence is the CATEGORY ("one meal (the chicken
+  // tagine)"), not a second dish. Named extras of one kind never collapse
+  // this way: "yoghurt"/extra and "bread"/extra are not generic lines.
+  const isGeneric = (x: { line: OrderLine; matched: Set<string> }) =>
+    x.line.item.trim().toLowerCase() === x.line.kind.trim().toLowerCase();
   const keep = hits.filter(
-    (h) => !hits.some((o) => o !== h && o.matched.size > h.matched.size && [...h.matched].some((w) => o.matched.has(w))),
+    (h) =>
+      !hits.some(
+        (o) =>
+          o !== h &&
+          o.line.kind === h.line.kind &&
+          o.matched.size > h.matched.size &&
+          ([...h.matched].some((w) => o.matched.has(w)) || (isGeneric(h) && !isGeneric(o))),
+      ),
   );
   let amount = 0;
   const basis: string[] = [];

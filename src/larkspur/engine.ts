@@ -289,6 +289,7 @@ async function applyChange(
         reason: `Box change on ${ticket.orderId ?? ""}: ${tool} ${JSON.stringify(args)} (ticket ${ticketId})`,
         idempotency_key: apKey,
       });
+      ledger({ kind: "approval_shape", ticketId, raw: JSON.stringify(r.value).slice(0, 500) });
       const realId = extractId(r.value);
       approvalId = realId ?? apKey;
       ctx.state.approvals[ticketId] = {
@@ -305,7 +306,7 @@ async function applyChange(
       };
       saveState(ctx.state);
       ledger({ kind: "approval_requested", ticketId, approvalId: approvalId ?? apKey, tool, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
-      if (r.ok && realId) scheduleApprovalPoll(ctx, w, ticketId, realId);
+      if (r.ok) scheduleApprovalPoll(ctx, w, ticketId, approvalId ?? apKey);
     }
     await deskReply(ctx, ticketId, `Thank you — your change request is in and queued for team approval; we'll confirm here shortly. — ${sig}`);
     await setTicketStatus(ctx, ticketId, "open");
@@ -529,6 +530,10 @@ async function handleBoxTicketDeliveryInner(
             reason: `Refund of ${(amountMinor / 100).toFixed(2)} for ticket ${ticketId}, order ${ticket.orderId} (above the ${cfg.approvalLimitUsd.toFixed(0)} approval limit)`,
             idempotency_key: apKey,
           });
+          // The raw response is the only place the real approval id lives —
+          // shape-log it so an extraction miss (20 Dec: the poller never
+          // armed and the refund hung) is diagnosable from the ledger.
+          ledger({ kind: "approval_shape", ticketId, raw: JSON.stringify(r.value).slice(0, 500) });
           const realId = extractId(r.value);
           approvalId = realId ?? apKey;
           ctx.state.approvals[ticketId] = {
@@ -548,7 +553,10 @@ async function handleBoxTicketDeliveryInner(
           };
           saveState(ctx.state);
           ledger({ kind: "approval_requested", ticketId, approvalId: approvalId ?? apKey, amountMinor, ok: r.ok, error: r.error ? JSON.stringify(r.error).slice(0, 200) : undefined });
-          if (r.ok && realId) scheduleApprovalPoll(ctx, w, ticketId, realId);
+          // Arm the poller with whatever id we hold — a synthetic fallback
+          // id polls and misses (harmless), but a real id in an unexpected
+          // shape must never leave the refund in approval limbo again.
+          if (r.ok) scheduleApprovalPoll(ctx, w, ticketId, approvalId ?? apKey);
         }
         await deskReply(ctx, ticketId, `Thank you for reporting this — your refund of ${(amountMinor / 100).toFixed(2)} is queued for team approval and we'll confirm here shortly. — ${sig}`);
         await setTicketStatus(ctx, ticketId, "open");
@@ -665,8 +673,15 @@ async function handleBoxTicketDeliveryInner(
 function extractId(v: unknown): string | undefined {
   if (!v) return undefined;
   const s = JSON.stringify(v);
+  // The 20 Dec run got an ok response whose id matched none of these forms
+  // and the approval poller never armed (the refund hung in approval limbo);
+  // string ids first, then numeric ids, then a request_id echo.
   const m = s.match(/"(?:approval_id|approvalId|id)"\s*:\s*"([^"]+)"/);
-  return m ? m[1] : undefined;
+  if (m) return m[1];
+  const n = s.match(/"(?:approval_id|approvalId|id)"\s*:\s*(\d+)/);
+  if (n) return n[1];
+  const rq = s.match(/"(?:request_id|requestId)"\s*:\s*"([^"]+)"/);
+  return rq ? rq[1] : undefined;
 }
 
 function findTicketForApproval(ctx: HaldenContext, d: Record<string, unknown>): string | undefined {
