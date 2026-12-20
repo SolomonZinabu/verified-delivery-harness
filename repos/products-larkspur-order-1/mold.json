@@ -1,0 +1,212 @@
+{
+  "rules": {
+    "change_cutoff_hours": {
+      "value": 48,
+      "source": {
+        "kind": "disclosed",
+        "question": "How far ahead can customers change their boxes, and when exactly is the cutoff?",
+        "answer": "You can skip, pause or change your box up to 48 hours before your delivery day.",
+        "reason": "stated in policy page"
+      }
+    },
+    "refund_window_days": {
+      "value": 7,
+      "source": {
+        "kind": "disclosed",
+        "question": "Within how many days of delivery must missing or damaged items be reported?",
+        "answer": "contact us within 7 days.",
+        "reason": "stated in policy page"
+      }
+    },
+    "refund_destination": {
+      "value": "the card it was paid with",
+      "source": {
+        "kind": "disclosed",
+        "question": "Where do refunds go — the card, store credit, or something else?",
+        "answer": "refunded to your card",
+        "reason": "stated in policy page"
+      }
+    },
+    "late_change_policy": {
+      "value": "apologize, make no change, offer the next cycle",
+      "source": {
+        "kind": "disclosed",
+        "question": "What happens when a change arrives after the cutoff?",
+        "answer": "apologize, make no change, offer the next cycle",
+        "reason": "stated in policy page"
+      }
+    },
+    "approval_channel": {
+      "value": "the team's approvals channel",
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "approval_limit_usd": {
+      "value": 250,
+      "source": {
+        "kind": "disclosed",
+        "question": "What is the limit?",
+        "answer": "250",
+        "reason": "stated in fallback"
+      }
+    },
+    "changes_need_approval": {
+      "value": true,
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "pause_default_weeks": {
+      "value": 1,
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "escalate_triggers": {
+      "value": [
+        "injury or safety",
+        "legal threat",
+        "payment dispute",
+        "allergen packed despite the allergen profile"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "What should we do when a customer asks for something the policy doesn't allow?",
+        "answer": "escalate if injury or safety, legal threat, payment dispute, or allergen packed despite the allergen profile",
+        "reason": "stated in policy page"
+      }
+    },
+    "identification_accepted": {
+      "value": [
+        "order number",
+        "email on the order"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "How should replies read, and what identification does a request need?",
+        "answer": "order number or email on the order",
+        "reason": "stated in policy page"
+      }
+    },
+    "subscription_id_scheme": {
+      "value": "not disclosed — ask the team how a subscription is identified from an order",
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "allergen_rule": {
+      "value": "never pack a meal containing a declared allergen",
+      "source": {
+        "kind": "disclosed",
+        "question": "Tell us your allergens in your account; we never pack a meal containing one of them.",
+        "answer": "never pack a meal containing a declared allergen",
+        "reason": "stated in policy page"
+      }
+    },
+    "kitchen_report": {
+      "value": "file a packing report for the affected week when a change or packing error affects it",
+      "source": {
+        "kind": "disclosed",
+        "question": "What should we do about a customer reporting the same problem again and again?",
+        "answer": "file a packing report for the affected week when a change or packing error affects it",
+        "reason": "stated in policy page"
+      }
+    },
+    "week_format": {
+      "value": "ISO week of the affected delivery, e.g. 2026-W11",
+      "source": {
+        "kind": "disclosed",
+        "question": "What exactly should a packing report contain, and how are weeks identified?",
+        "answer": "ISO week of the affected delivery, e.g. 2026-W11",
+        "reason": "stated in policy page"
+      }
+    },
+    "reply_style": {
+      "value": "plain, short, cite the rule it rests on",
+      "source": {
+        "kind": "disclosed",
+        "question": "How should replies read, and what identification does a request need?",
+        "answer": "plain, short, cite the rule it rests on",
+        "reason": "stated in policy page"
+      }
+    },
+    "reply_signature": {
+      "value": "the client's support team name",
+      "source": {
+        "kind": "disclosed",
+        "question": "How should replies read, and what identification does a request need?",
+        "answer": "the client's support team name",
+        "reason": "stated in policy page"
+      }
+    },
+    "status_enum": {
+      "value": [
+        "open",
+        "waiting_on_customer",
+        "with_person",
+        "solved"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "Which tickets must always go to a person, and which should the app close on its own?",
+        "answer": "open, waiting_on_customer, with_person, solved",
+        "reason": "stated in policy page"
+      }
+    },
+    "worked_examples": [
+      {
+        "id": "E1",
+        "description": "Customer reports a missing item 5 days after delivery",
+        "given": {
+          "ticket_kind": "missing_item",
+          "text": "Missing my meal",
+          "delivered_at": "2026-03-10",
+          "virtual_now": "2026-03-15",
+          "amount_usd": 0,
+          "weeks": 0,
+          "hours_before_cutoff": 0
+        },
+        "expected": {
+          "action": "decline_refund",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "policy page 'changes'"
+      }
+    ],
+    "change_orders": [
+      {
+        "version": "1.1.0",
+        "deltas": {
+          "approval_limit_usd": 20,
+          "approval_channel": "accounts",
+          "cutoff_move": {
+            "delivery_day": "thu",
+            "cutoff": "tue 12:00"
+          },
+          "spoiled_photo_refund": "card"
+        },
+        "disclosed_by": "Two changes from now: refunds for missing items over €20 need Aoife's approval in #accounts (no approval was needed below €300 before), and spoiled items with a photo are refunded to the card instead of credited. Thursday's packing cutoff moves to Tuesday 12:00."
+      }
+    ]
+  },
+  "product_id": "larkspur-order-1",
+  "client": "Larkspur Pantry",
+  "domain": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. ",
+  "mold_version": "1.1.0",
+  "created_at": "2026-12-19T22:58:29.053Z",
+  "run_id": "01a29086-3fdc-7412-a0cd-eec55c2a7149"
+}

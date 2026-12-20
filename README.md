@@ -86,8 +86,9 @@ official Factory contract check in-container.
 | `src/model.ts` | provider chain (sandbox → OpenRouter), budget kill switch |
 | `src/state.ts`, `src/ledger.ts` | idempotency memory; append-only JSONL ledger |
 | `src/export.ts` | ledger → `deliveries/`, `conversations/`, `results-summary.json` |
-| `products/<id>/` | product repos **made by the harness** (own git, own identity) |
-| `checks/<id>/` | the examiner's repo: cases, runner, gate records (own git) |
+| `products/<id>/` | product repos **made by the harness** (own git, own identity) — also exported verbatim to `repos/products-<id>/` below, because grading reads this repository |
+| `checks/<id>/` | the examiner's repo: cases, runner, gate records (own git) — also exported verbatim to `repos/checks-<id>/` |
+| `repos/` | the product and checks repositories **visible in this submission**: each repo's files verbatim, plus a `.bundle` file carrying its complete git history — `git clone repos/products-larkspur-order-1.bundle` reproduces the repo with every commit and the harness's own author identity, including the commits named in RELEASES.md |
 | `deliveries/`, `conversations/`, `ledger/` | run evidence, exported from the ledger |
 | `data/` | runtime state + the raw ledger (gitignored) |
 | `docs/` | the assignment docs (brief/interim/final + source docx) |

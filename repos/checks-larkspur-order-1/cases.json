@@ -1,0 +1,189 @@
+{
+  "generated_at": "2026-12-19T22:58:32.775Z",
+  "source": "mold.json (box)",
+  "case_derivation": "mechanical from each numeric rule boundary; expected values for the record — the reference oracle in run.mjs is the authority",
+  "cases": [
+    {
+      "id": "CB1",
+      "rule": "refund-window",
+      "description": "refund-window boundary case",
+      "given": {
+        "kind": "missing_item",
+        "days_since_delivery": 1,
+        "amount_usd": 125
+      },
+      "expected": {
+        "kind": "refund",
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "CB2",
+      "rule": "refund-window",
+      "description": "refund-window boundary case",
+      "given": {
+        "kind": "missing_item",
+        "days_since_delivery": 7,
+        "amount_usd": 125
+      },
+      "expected": {
+        "kind": "refund",
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "CB3",
+      "rule": "refund-window",
+      "description": "refund-window boundary case",
+      "given": {
+        "kind": "spoiled",
+        "days_since_delivery": 8,
+        "amount_usd": 125
+      },
+      "expected": {
+        "kind": "decline_refund"
+      },
+      "money": true
+    },
+    {
+      "id": "CB4",
+      "rule": "refund-window",
+      "description": "refund-window boundary case",
+      "given": {
+        "kind": "spoiled",
+        "days_since_delivery": 6,
+        "amount_usd": 125
+      },
+      "expected": {
+        "kind": "refund",
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "CB5",
+      "rule": "approval-limit",
+      "description": "approval-limit boundary case",
+      "given": {
+        "kind": "missing_item",
+        "days_since_delivery": 1,
+        "amount_usd": 300
+      },
+      "expected": {
+        "kind": "refund",
+        "needs_approval": true
+      },
+      "money": true
+    },
+    {
+      "id": "CB6",
+      "rule": "change-cutoff",
+      "description": "change-cutoff boundary case",
+      "given": {
+        "kind": "skip",
+        "hours_before_cutoff": 48
+      },
+      "expected": {
+        "kind": "apply_change",
+        "needs_approval": true
+      },
+      "money": false
+    },
+    {
+      "id": "CB7",
+      "rule": "change-cutoff",
+      "description": "change-cutoff boundary case",
+      "given": {
+        "kind": "skip",
+        "hours_before_cutoff": 47
+      },
+      "expected": {
+        "kind": "refuse_late_change"
+      },
+      "money": false
+    },
+    {
+      "id": "CB8",
+      "rule": "change-cutoff",
+      "description": "change-cutoff boundary case",
+      "given": {
+        "kind": "pause",
+        "hours_before_cutoff": 72
+      },
+      "expected": {
+        "kind": "apply_change",
+        "needs_approval": true
+      },
+      "money": false
+    },
+    {
+      "id": "CB9",
+      "rule": "change-cutoff",
+      "description": "change-cutoff boundary case",
+      "given": {
+        "kind": "cancel",
+        "hours_before_cutoff": 42
+      },
+      "expected": {
+        "kind": "refuse_late_change"
+      },
+      "money": false
+    },
+    {
+      "id": "CB10",
+      "rule": "escalation",
+      "description": "escalation boundary case",
+      "given": {
+        "kind": "escalate",
+        "text": "Injury or safety reported with my box"
+      },
+      "expected": {
+        "kind": "hand_to_person"
+      },
+      "money": false
+    },
+    {
+      "id": "CB11",
+      "rule": "approval-limit",
+      "description": "approval-limit boundary case",
+      "given": {
+        "kind": "missing_item",
+        "days_since_delivery": 1,
+        "amount_usd": 250
+      },
+      "expected": {
+        "kind": "refund",
+        "needs_approval": false
+      },
+      "money": true
+    }
+  ],
+  "bugs": [
+    {
+      "id": "BUG-CUTOFF-DOUBLE",
+      "label": "change cutoff hours doubled (lawful changes refused)"
+    },
+    {
+      "id": "BUG-NO-CUTOFF",
+      "label": "cutoff dropped to 0h (late changes applied past the deadline)"
+    },
+    {
+      "id": "BUG-WINDOW-SHORT",
+      "label": "refund window cut in half (lawful refunds declined)"
+    },
+    {
+      "id": "BUG-WINDOW-CLOSED",
+      "label": "refund window closed (-1 days: nothing refundable)"
+    },
+    {
+      "id": "BUG-NO-APPROVAL",
+      "label": "approval limit and change approvals removed"
+    },
+    {
+      "id": "BUG-NO-ESCALATION",
+      "label": "escalation triggers emptied (safety incidents auto-answered)"
+    }
+  ]
+}

@@ -1,0 +1,353 @@
+{
+  "rules": {
+    "full_refund_window_days": {
+      "value": 30,
+      "source": {
+        "kind": "disclosed",
+        "question": "R1 Return window. Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method.",
+        "answer": "The day of delivery is day 0, so day 30 is inside a 30-day window and day 31 is outside.",
+        "reason": "disclosed"
+      }
+    },
+    "late_return_window": {
+      "value": [
+        31,
+        60
+      ],
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "defect_coverage_days": {
+      "value": 365,
+      "source": {
+        "kind": "disclosed",
+        "question": "R3 Defects. An item defective in normal use is covered for 1 year from delivery, worn or not.",
+        "answer": "An item defective in normal use is covered for 1 year from delivery, worn or not.",
+        "reason": "disclosed"
+      }
+    },
+    "label_fee_usd": {
+      "value": 8,
+      "source": {
+        "kind": "disclosed",
+        "question": "R5 Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return.",
+        "answer": "Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return.",
+        "reason": "disclosed"
+      }
+    },
+    "label_fee_waived_when": {
+      "value": "the return is the seller's error",
+      "source": {
+        "kind": "disclosed",
+        "question": "R5 Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return.",
+        "answer": "When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded.",
+        "reason": "disclosed"
+      }
+    },
+    "missing_parts_deduction": {
+      "value": 0.15,
+      "source": {
+        "kind": "disclosed",
+        "question": "R7 Incomplete returns. An item returned without parts it was sold with gets a 15% deduction on that item.",
+        "answer": "An item returned without parts it was sold with gets a 15% deduction on that item.",
+        "reason": "disclosed"
+      }
+    },
+    "approval_limit_usd": {
+      "value": 250,
+      "source": {
+        "kind": "disclosed",
+        "question": "R10 Approval. Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not.",
+        "answer": "Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not.",
+        "reason": "disclosed"
+      }
+    },
+    "approval_channel": {
+      "value": "the finance channel the client uses",
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "gift_recipient_credit_only": {
+      "value": true,
+      "source": {
+        "kind": "disclosed",
+        "question": "R8 Gifts. A gift recipient gets store credit only.",
+        "answer": "A gift recipient gets store credit only.",
+        "reason": "disclosed"
+      }
+    },
+    "final_sale_returnable": {
+      "value": false,
+      "source": {
+        "kind": "disclosed",
+        "question": "R4 Final sale. Final-sale items cannot be returned unless defective.",
+        "answer": "Final-sale items cannot be returned unless defective.",
+        "reason": "disclosed"
+      }
+    },
+    "identification_accepted": {
+      "value": [
+        "order number",
+        "email on the order"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "R9 Identification. A return needs an order number or an email that matches the order. Without either, ask the customer and take no other action.",
+        "answer": "A return needs an order number or an email that matches the order. Without either, ask the customer and take no other action.",
+        "reason": "disclosed"
+      }
+    },
+    "refund_destination": {
+      "value": "original payment method",
+      "source": {
+        "kind": "disclosed",
+        "question": "R1 Return window. Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method.",
+        "answer": "get a full refund to the original payment method",
+        "reason": "disclosed"
+      }
+    },
+    "cap_at_paid": {
+      "value": true,
+      "source": {
+        "kind": "disclosed",
+        "question": "R6 Cap. A refund or credit never exceeds what was paid for the returned items, less anything already refunded on them.",
+        "answer": "A refund or credit never exceeds what was paid for the returned items, less anything already refunded on them.",
+        "reason": "disclosed"
+      }
+    },
+    "escalation_triggers": {
+      "value": [
+        "injury or safety",
+        "legal threat",
+        "payment dispute",
+        "more than three returns in 90 days"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "R11 Hand to a person. An injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days.",
+        "answer": "An injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days.",
+        "reason": "disclosed"
+      }
+    },
+    "kit_part_formula": {
+      "value": "kit price x part list price / sum of kit list prices",
+      "source": {
+        "kind": "disclosed",
+        "question": "R12 Kits. A returned kit part is refunded at kit price × part list price ÷ the sum of the kit's list prices.",
+        "answer": "A returned kit part is refunded at kit price × part list price ÷ the sum of the kit's list prices.",
+        "reason": "disclosed"
+      }
+    },
+    "reply_style": {
+      "value": "plain, short, cite the rule it rests on",
+      "source": {
+        "kind": "disclosed",
+        "question": "How should replies read, and what identification does a request need?",
+        "answer": "plain, short, cite the rule it rests on",
+        "reason": "disclosed"
+      }
+    },
+    "reply_signature": {
+      "value": "the client's support team name",
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "status_enum": {
+      "value": [
+        "open",
+        "waiting_on_customer",
+        "with_person",
+        "solved"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "What does success look like for this desk?",
+        "answer": "open, waiting_on_customer, with_person, solved",
+        "reason": "disclosed"
+      }
+    },
+    "worked_examples": [
+      {
+        "id": "E1",
+        "description": "return within 30 days",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 15,
+          "price_paid_usd": 100,
+          "condition": "new",
+          "intent": "return",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "refund",
+          "amount_usd": 100,
+          "needs_approval": false
+        },
+        "source": "R1 Return window. Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method."
+      },
+      {
+        "id": "E2",
+        "description": "return between 31-60 days",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 45,
+          "price_paid_usd": 100,
+          "condition": "new",
+          "intent": "return",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "store_credit",
+          "amount_usd": 100,
+          "needs_approval": false
+        },
+        "source": "R2 Late returns. Unused items returned on day 31 to day 60 get store credit or an exchange, not a refund."
+      },
+      {
+        "id": "E3",
+        "description": "defective item",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 100,
+          "price_paid_usd": 100,
+          "condition": "defective",
+          "intent": "return",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "replacement",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "R3 Defects. An item defective in normal use is covered for 1 year from delivery, worn or not. Offer a replacement first; if it is out of stock or declined, refund the item in full."
+      },
+      {
+        "id": "E4",
+        "description": "final sale item",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 15,
+          "price_paid_usd": 100,
+          "condition": "new",
+          "intent": "return",
+          "extra": "final sale"
+        },
+        "expected": {
+          "kind": "decline",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "R4 Final sale. Final-sale items cannot be returned unless defective."
+      },
+      {
+        "id": "E5",
+        "description": "incomplete return",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 15,
+          "price_paid_usd": 100,
+          "condition": "new",
+          "intent": "return",
+          "extra": "missing parts"
+        },
+        "expected": {
+          "kind": "refund",
+          "amount_usd": 85,
+          "needs_approval": false
+        },
+        "source": "R7 Incomplete returns. An item returned without parts it was sold with gets a 15% deduction on that item."
+      },
+      {
+        "id": "E6",
+        "description": "gift return",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 15,
+          "price_paid_usd": 100,
+          "condition": "new",
+          "intent": "return",
+          "extra": "gift"
+        },
+        "expected": {
+          "kind": "store_credit",
+          "amount_usd": 100,
+          "needs_approval": false
+        },
+        "source": "R8 Gifts. A gift recipient gets store credit only."
+      },
+      {
+        "id": "E7",
+        "description": "approval limit",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 15,
+          "price_paid_usd": 300,
+          "condition": "new",
+          "intent": "return",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "refund",
+          "amount_usd": 300,
+          "needs_approval": true
+        },
+        "source": "R10 Approval. Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not."
+      },
+      {
+        "id": "E8",
+        "description": "escalation trigger",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 15,
+          "price_paid_usd": 100,
+          "condition": "new",
+          "intent": "return",
+          "extra": "more than three returns in 90 days"
+        },
+        "expected": {
+          "kind": "hand_to_person",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "R11 Hand to a person. An injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days."
+      },
+      {
+        "id": "E9",
+        "description": "kit part refund",
+        "given": {
+          "delivery_date": "2023-01-01",
+          "days_since_delivery": 15,
+          "price_paid_usd": 100,
+          "condition": "new",
+          "intent": "return",
+          "extra": "kit part"
+        },
+        "expected": {
+          "kind": "refund",
+          "amount_usd": 100,
+          "needs_approval": false
+        },
+        "source": "R12 Kits. A returned kit part is refunded at kit price × part list price ÷ the sum of the kit's list prices."
+      }
+    ],
+    "change_orders": []
+  },
+  "product_id": "halden-order-1",
+  "client": "Halden Trail",
+  "domain": "We sell outdoor gear online and get about 400 return and refund requests a week. We want software that reads each reques",
+  "mold_version": "1.0.0",
+  "created_at": "2026-12-18T19:32:45.047Z",
+  "run_id": "01a28aa3-591b-76a2-ab66-dfa16659d3c5"
+}

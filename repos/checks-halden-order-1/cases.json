@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-12-18T19:32:56.192Z",
+  "source": "mold.json",
+  "cases": [
+    {
+      "id": "C1",
+      "rule": "R1",
+      "description": "Delivery within 30 days",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C2",
+      "rule": "R1",
+      "description": "Delivery 31 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 31
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C3",
+      "rule": "R1",
+      "description": "Delivery 60 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 60
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C4",
+      "rule": "R1",
+      "description": "Delivery 61 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 61
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C5",
+      "rule": "R1",
+      "description": "Delivery 30 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C6",
+      "rule": "R1",
+      "description": "Delivery 1 day ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 1
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C7",
+      "rule": "R1",
+      "description": "Delivery 31 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 31
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C8",
+      "rule": "R1",
+      "description": "Delivery 60 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 60
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C9",
+      "rule": "R1",
+      "description": "Delivery 30 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C10",
+      "rule": "R1",
+      "description": "Delivery 31 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 31
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C11",
+      "rule": "R1",
+      "description": "Delivery 60 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 60
+      },
+      "expected": {
+        "kind": "decline",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    },
+    {
+      "id": "C12",
+      "rule": "R1",
+      "description": "Delivery 30 days ago",
+      "given": {
+        "delivery_date": "2026-11-15",
+        "days_since_delivery": 30
+      },
+      "expected": {
+        "kind": "refund",
+        "amount": 0,
+        "needs_approval": false
+      },
+      "money": true
+    }
+  ],
+  "bugs": [
+    {
+      "id": "BUG-LABEL-FEE",
+      "label": "label fee $8 dropped to $0 (refunds overpay)"
+    },
+    {
+      "id": "BUG-WINDOW-SHORT",
+      "label": "full-refund window 30 days cut to 20 (lawful refunds declined)"
+    },
+    {
+      "id": "BUG-NO-APPROVAL",
+      "label": "approval limit raised to $100000 (approval rule removed)"
+    },
+    {
+      "id": "BUG-NO-DEDUCTION",
+      "label": "missing-parts deduction 15% removed"
+    },
+    {
+      "id": "BUG-LATE-WINDOW-CLOSED",
+      "label": "late-return window closed at 30 days"
+    },
+    {
+      "id": "BUG-DEFECT-SHORT",
+      "label": "defect coverage 365 days cut to 30"
+    }
+  ]
+}

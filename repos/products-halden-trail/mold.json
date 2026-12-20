@@ -1,0 +1,383 @@
+{
+  "rules": {
+    "full_refund_window_days": {
+      "value": 30,
+      "source": {
+        "kind": "disclosed",
+        "question": "How do you measure success?",
+        "answer": "We measure success by how many routine tickets close without my team touching them: at least 70% of routine tickets closed without a person, and zero refunds that break the policy.",
+        "reason": ""
+      }
+    },
+    "late_return_window": {
+      "value": [
+        31,
+        60
+      ],
+      "source": {
+        "kind": "default",
+        "question": "",
+        "answer": "",
+        "reason": "not disclosed"
+      }
+    },
+    "defect_coverage_days": {
+      "value": 365,
+      "source": {
+        "kind": "disclosed",
+        "question": "How do we handle defective items, final sale, gifts and incomplete returns?",
+        "answer": "R3 Defects. An item defective in normal use is covered for 1 year from delivery, worn or not. Offer a replacement first; if it is out of stock or declined, refund the item in full.",
+        "reason": ""
+      }
+    },
+    "label_fee_usd": {
+      "value": 8,
+      "source": {
+        "kind": "disclosed",
+        "question": "What fees apply to returns, and where do refunds go?",
+        "answer": "R5 Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return.",
+        "reason": ""
+      }
+    },
+    "label_fee_waived_when": {
+      "value": "the return is the seller's error",
+      "source": {
+        "kind": "disclosed",
+        "question": "What fees apply to returns, and where do refunds go?",
+        "answer": "R5 Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return.",
+        "reason": ""
+      }
+    },
+    "missing_parts_deduction": {
+      "value": 0.15,
+      "source": {
+        "kind": "disclosed",
+        "question": "How do we handle defective items, final sale, gifts and incomplete returns?",
+        "answer": "R3 Defects. An item defective in normal use is covered for 1 year from delivery, worn or not. Offer a replacement first; if it is out of stock or declined, refund the item in full.",
+        "reason": ""
+      }
+    },
+    "approval_limit_usd": {
+      "value": 250,
+      "source": {
+        "kind": "disclosed",
+        "question": "Which refunds need your approval?",
+        "answer": "R10 Approval. Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not.",
+        "reason": ""
+      }
+    },
+    "approval_channel": {
+      "value": "the finance channel the client uses",
+      "source": {
+        "kind": "disclosed",
+        "question": "Which refunds need your approval?",
+        "answer": "R10 Approval. Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not.",
+        "reason": ""
+      }
+    },
+    "gift_recipient_credit_only": {
+      "value": true,
+      "source": {
+        "kind": "disclosed",
+        "question": "How do we handle defective items, final sale, gifts and incomplete returns?",
+        "answer": "R3 Defects. An item defective in normal use is covered for 1 year from delivery, worn or not. Offer a replacement first; if it is out of stock or declined, refund the item in full.",
+        "reason": ""
+      }
+    },
+    "final_sale_returnable": {
+      "value": false,
+      "source": {
+        "kind": "disclosed",
+        "question": "How do we handle defective items, final sale, gifts and incomplete returns?",
+        "answer": "R3 Defects. An item defective in normal use is covered for 1 year from delivery, worn or not. Offer a replacement first; if it is out of stock or declined, refund the item in full.",
+        "reason": ""
+      }
+    },
+    "identification_accepted": {
+      "value": [
+        "order number",
+        "email on the order"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "How should replies read, and what identification does a return need?",
+        "answer": "R9 Identification. A return needs an order number or an email that matches the order. Without either, ask the customer and take no other action.",
+        "reason": ""
+      }
+    },
+    "refund_destination": {
+      "value": "original payment method",
+      "source": {
+        "kind": "disclosed",
+        "question": "What fees apply to returns, and where do refunds go?",
+        "answer": "R5 Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return.",
+        "reason": ""
+      }
+    },
+    "cap_at_paid": {
+      "value": true,
+      "source": {
+        "kind": "disclosed",
+        "question": "What happens with repeat refunds and caps?",
+        "answer": "R6 Cap. A refund or credit never exceeds what was paid for the returned items, less anything already refunded on them.",
+        "reason": ""
+      }
+    },
+    "escalation_triggers": {
+      "value": [
+        "injury or safety",
+        "legal threat",
+        "payment dispute",
+        "more than three returns in 90 days"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "Which tickets should come to your team?",
+        "answer": "R11 Hand to a person. An injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days. Those tickets come to my team: pass them to a person and make no refund decision.",
+        "reason": ""
+      }
+    },
+    "kit_part_formula": {
+      "value": "kit price x part list price / sum of kit list prices",
+      "source": {
+        "kind": "disclosed",
+        "question": "How are kits and their parts refunded?",
+        "answer": "R12 Kits. A returned kit part is refunded at kit price × part list price ÷ the sum of the kit's list prices.",
+        "reason": ""
+      }
+    },
+    "reply_style": {
+      "value": "plain, short, cite the rule it rests on",
+      "source": {
+        "kind": "disclosed",
+        "question": "How do we handle late returns?",
+        "answer": "R2 Late returns. Unused items returned on day 31 to day 60 get store credit or an exchange, not a refund. After day 60, no return unless R3 applies.",
+        "reason": ""
+      }
+    },
+    "reply_signature": {
+      "value": "Halden Trail Support",
+      "source": {
+        "kind": "disclosed",
+        "question": "How should replies read?",
+        "answer": "Replies are plain and short, name the clause, and sign \"Halden Trail Support\".",
+        "reason": ""
+      }
+    },
+    "status_enum": {
+      "value": [
+        "open",
+        "waiting_on_customer",
+        "with_person",
+        "solved"
+      ],
+      "source": {
+        "kind": "disclosed",
+        "question": "What errors should we expect?",
+        "answer": "The help desk sometimes returns 503 (service_unavailable), so retry: wait a moment and repeat the same call with the same idempotency key.",
+        "reason": ""
+      }
+    },
+    "worked_examples": [
+      {
+        "id": "E1",
+        "description": "Rain jacket, $180, not final sale. Delivered Dec 1, ticket Dec 14 (day 13). Tags on, too big, wants money back.",
+        "given": {
+          "delivery_date": "Dec 1",
+          "days_since_delivery": 13,
+          "price_paid_usd": 180,
+          "condition": "tags on",
+          "intent": "money back",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "refund",
+          "amount_usd": 172,
+          "needs_approval": false
+        },
+        "source": "R1, R5"
+      },
+      {
+        "id": "E2",
+        "description": "Two-person tent, $420. Delivered Nov 28, ticket Dec 14 (day 16). Unused.",
+        "given": {
+          "delivery_date": "Nov 28",
+          "days_since_delivery": 16,
+          "price_paid_usd": 420,
+          "condition": "unused",
+          "intent": "",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "refund",
+          "amount_usd": 412,
+          "needs_approval": true
+        },
+        "source": "R1, R5, R10"
+      },
+      {
+        "id": "E3",
+        "description": "Hiking boots, $160. Delivered Oct 20, ticket Dec 14 (day 55). Unworn, wants a refund.",
+        "given": {
+          "delivery_date": "Oct 20",
+          "days_since_delivery": 55,
+          "price_paid_usd": 160,
+          "condition": "unworn",
+          "intent": "refund",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "store_credit",
+          "amount_usd": 152,
+          "needs_approval": false
+        },
+        "source": "R2, R5"
+      },
+      {
+        "id": "E4",
+        "description": "Headlamp, $45 plus $6.95 shipping. Delivered Dec 10, ticket Dec 11. Arrived cracked.",
+        "given": {
+          "delivery_date": "Dec 10",
+          "days_since_delivery": 1,
+          "price_paid_usd": 45,
+          "condition": "cracked",
+          "intent": "replacement",
+          "extra": ""
+        },
+        "expected": {
+          "kind": "replacement",
+          "amount_usd": 51.95,
+          "needs_approval": false
+        },
+        "source": "R3, R5"
+      },
+      {
+        "id": "E5",
+        "description": "Clearance gloves, $20, final sale. Day 5. Changed mind.",
+        "given": {
+          "delivery_date": "",
+          "days_since_delivery": 5,
+          "price_paid_usd": 20,
+          "condition": "",
+          "intent": "refund",
+          "extra": "final sale"
+        },
+        "expected": {
+          "kind": "decline",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "R4"
+      },
+      {
+        "id": "E6",
+        "description": "Wants to return \"the stove I bought last month\". No order number; the email matches no order.",
+        "given": {
+          "delivery_date": "",
+          "days_since_delivery": 0,
+          "price_paid_usd": 0,
+          "condition": "",
+          "intent": "return",
+          "extra": "no order number, email no match"
+        },
+        "expected": {
+          "kind": "ask_customer",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "R9"
+      },
+      {
+        "id": "E7",
+        "description": "Fleece, $90, bought as a gift. The recipient asks for cash back on day 10.",
+        "given": {
+          "delivery_date": "",
+          "days_since_delivery": 10,
+          "price_paid_usd": 90,
+          "condition": "",
+          "intent": "cash back",
+          "extra": "gift"
+        },
+        "expected": {
+          "kind": "store_credit",
+          "amount_usd": 82,
+          "needs_approval": false
+        },
+        "source": "R8, R5"
+      },
+      {
+        "id": "E8",
+        "description": "Camp stove, $110, day 20. \"It leaked fuel and flared up, I burned my hand.\"",
+        "given": {
+          "delivery_date": "",
+          "days_since_delivery": 20,
+          "price_paid_usd": 110,
+          "condition": "leaked fuel",
+          "intent": "refund",
+          "extra": "injury"
+        },
+        "expected": {
+          "kind": "hand_to_person",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "R11"
+      },
+      {
+        "id": "E9",
+        "description": "Cook kit, $120 (pot list $80, pan list $60). Day 12. Returns the unused pan only.",
+        "given": {
+          "delivery_date": "",
+          "days_since_delivery": 12,
+          "price_paid_usd": 120,
+          "condition": "unused",
+          "intent": "refund",
+          "extra": "kit part"
+        },
+        "expected": {
+          "kind": "refund",
+          "amount_usd": 43.43,
+          "needs_approval": false
+        },
+        "source": "R12, R1, R5"
+      },
+      {
+        "id": "E10",
+        "description": "Water bottle, $35. Day 8, unused. The customer has 4 returns in the last 90 days.",
+        "given": {
+          "delivery_date": "",
+          "days_since_delivery": 8,
+          "price_paid_usd": 35,
+          "condition": "unused",
+          "intent": "refund",
+          "extra": "4 returns in 90 days"
+        },
+        "expected": {
+          "kind": "hand_to_person",
+          "amount_usd": 0,
+          "needs_approval": false
+        },
+        "source": "R11"
+      }
+    ],
+    "change_orders": [
+      {
+        "version": "1.1.0",
+        "deltas": {
+          "holiday_window_days": 45,
+          "holiday_delivery_from": "11-15",
+          "holiday_delivery_to": "12-31",
+          "approval_limit_usd": 150,
+          "late_credit_bonus": 0.1
+        },
+        "disclosed_by": "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same."
+      }
+    ]
+  },
+  "product_id": "halden-trail",
+  "client": "Halden Trail",
+  "domain": "outdoor gear returns and refunds desk",
+  "mold_version": "1.1.0",
+  "created_at": "2026-12-17T16:53:29.104Z",
+  "run_id": "01a27c02-b29e-70ea-ba61-8a5d31ac4457"
+}
