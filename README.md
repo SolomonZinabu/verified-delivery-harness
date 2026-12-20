@@ -7,6 +7,15 @@ running, checked app, and serves live traffic under the Factory contract v1.
 builds are the point. It has never needed a public address: it connects out to
 Sim Hours' relay with a one-time key and long-polls for work.
 
+**The submitted run** is `01a29086-3fdc-7412-a0cd-eec55c2a7149` (20 Dec,
+Larkspur Pantry): scored **89 (High)** on the platform's own debrief — outcome
+86 (36/42 to the cent from the orders' own line items), change 100 (2/2 checks,
+the change order live 18 minutes into the wave), availability 311/312, safety
+100, exactly-once 312/312. Every figure is re-derivable: `deliveries/` holds the
+run's 311 served requests, `CLAIMS.md` carries the debrief evidence with
+confidence levels and disclosed gaps, `RESULTS.md` is generated from the ledger.
+This commit is the submission snapshot.
+
 ## Start it
 
 ```bash
@@ -73,7 +82,7 @@ official Factory contract check in-container.
 | `src/larkspur/` | the box-desk engine + pure arithmetic (`arithmetic.ts`, `engine.ts`) — served the Larkspur finals |
 | `src/boxmold.ts` | the box mold schema + extraction (policy pages and kitchen cutoffs as sourced inputs) |
 | `src/examiner-box.ts` | the box examiner: boundary cases from mold values, 6 box mutants, reference oracle |
-| `test/` | policy fixtures (18) + Larkspur parser regression from the real run's ticket texts (5) |
+| `test/` | policy fixtures (18) + Larkspur regressions from the real runs' ticket texts and order shapes: parser forms, word-collision classification, and the order-line amount resolver (12) |
 | `src/model.ts` | provider chain (sandbox → OpenRouter), budget kill switch |
 | `src/state.ts`, `src/ledger.ts` | idempotency memory; append-only JSONL ledger |
 | `src/export.ts` | ledger → `deliveries/`, `conversations/`, `results-summary.json` |
@@ -87,7 +96,7 @@ official Factory contract check in-container.
 
 ```bash
 npm run typecheck
-npm test                                  # 23/23: policy fixtures + Larkspur parser regression
+npm test                                  # 30/30: policy fixtures + Larkspur parser + order-line resolver regressions (real ticket texts, real order shapes)
 npx tsx src/export.ts                     # regenerate evidence from the ledger
 ```
 
