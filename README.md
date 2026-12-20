@@ -55,6 +55,32 @@ official Factory contract check in-container.
   model prompt and its own reference implementation of the rules; the gate
   releases only if its checks pass and its planted bugs are caught.
 
+## Provenance: every mold field carries its source
+
+Each field in the mold is recorded as `{ value, source }` where source is
+either `{ kind: "disclosed", question, answer }` — the exact discovery
+question and the person's answer that disclosed it — or
+`{ kind: "default", reason: "not disclosed" }`. Example: the approval limit
+is 300, sourced to the question "Which refunds need your approval, and what
+is the limit?" and Aoife's answer; when one run's extraction missed it, the
+value fell back to a disclosed default of 250 — the generated tests failed at
+build time, caught it, and a deterministic guard now quotes her sentence
+verbatim into the extraction prompt. Nothing in the money path ever appears
+sourced when it is defaulted — `mold.json` in any product repo shows the
+same shape for all 16-18 fields.
+
+## One money-moving check, its rule, and its mutant
+
+The larkspur gate's case CB2 exercises the refund-window boundary: a report
+7 days after delivery is refunded, 8 days is declined (rule: refunds within
+7 days of delivery). The examiner's independent oracle decides both sides.
+The planted mutant `BUG-WINDOW-SHORT` cuts the window in half — CB2 and CB4
+catch it, because the mutant refuses a refund the real rule allows. Every
+money case runs twice for determinism, and the gate releases only when all
+11 checks pass on the real rules and all 6 mutants are caught
+(`repos/checks-larkspur-order-1/GATE-RECORDS.md`, verbatim from the
+examiner's own repo).
+
 ## Credit for reused code, own parts marked
 
 - `src/halden/policy.ts` and the ticket engine in `src/halden/engine.ts` were

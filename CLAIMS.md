@@ -42,11 +42,15 @@ submission) plus the platform's public debriefs and status posts.
    verbatim from the examiner's separate repositories (`checks/<product>/`,
    own git identity — the separation is enforced by test, see gap 1).
    Confidence: **HIGH** on the records, **MEDIUM** on independence (gap 1).
-5. **Cost per delivery served is $0.000006** (RESULTS.md, generated: the 61
-   serving reads cost $0.004925 over 839 delivered requests; per-request
-   records in `deliveries/`). The finals run itself served 307 deliveries
-   with **zero** model calls — pure code at serve time. Confidence:
-   **HIGH** (ledger arithmetic; OpenRouter prices at call time).
+5. **Cost, both scopes stated explicitly.** All-time aggregate (RESULTS.md,
+    generated from the ledger): 147 model calls, $0.103769 total, over 1550
+    answered deliveries across 10 runs — **$0.000067 per answered delivery**.
+    The submitted run `01a29086` itself: 311 deliveries served with **zero
+    model calls at serving time** — pure code per ticket; its only model spend
+    was the build phase (mold extraction and plan, both clocked in the stage
+    ledger). The earlier $0.000006 figure was the same ledger at a smaller
+    run count; the scope difference is the run count, nothing else.
+    Confidence: **HIGH** (ledger arithmetic; OpenRouter prices at call time).
 6. **The OCI image passes the official contract check in-container.**
    Evidence: second endpoint `470a0d4e` checked from inside `docker exec`
    on image `sha256:c32d68a0` — all nine rules, 17 Dec. The platform
@@ -62,11 +66,19 @@ submission) plus the platform's public debriefs and status posts.
    events, 21:10–22:07 UTC 15 Dec, inside run `01a27b88`); the mold's fields
    each carry that source or `DEFAULT` (`products/halden-trail/mold.json`).
    Confidence: **HIGH**.
-9. **Traceability.** The halden-trail commits are 17 Dec 16:53 UTC; the
-   stage gate in `src/stage.ts` refuses Friday-tagged product commits
-   before Fri 18 Dec 06:00 UTC; the larkspur-order-1 commits (19 Dec
-   17:40 and 17:57 UTC) are inside run `01a28f60`'s window, each within
-   seconds of its ledgered release event. Confidence: **HIGH**.
+9. **Traceability, the submitted run's own chain, every link one record.**
+   Run `01a29086` (20 Dec): new_product 22:57:28 → stages clocked in the
+   ledger (analyse 14.4 s, plan 3.3 s, implement 0.16 s, evaluate 0.24 s,
+   each stage event carrying its model, tokens, cost and duration) → gate
+   RELEASE 22:58:32.962 → **release v1.0.0, commit `d390dbd2`** — the ledger
+   release record itself carries that commit, and cloning
+   `repos/products-larkspur-order-1.bundle` reproduces it with the
+   harness's own author identity → the change order 23:15:34 → **release
+   v1.1.0, commit `c74900f9`** → `deliveries/01a29086…json` attributes every
+   served request to its version. The stage gate in `src/stage.ts` refuses
+   Friday-tagged product commits before Fri 18 Dec 06:00 UTC (the halden
+   commits are 17 Dec 16:53 UTC, inside the rule). Confidence: **HIGH**
+   (every figure above is copied from the cited records).
 10. **The tenx submission is the submitted run's own record: scored 89
     (High), 43 above the no-app baseline.** Evidence: the platform debrief for
     run `01a29086` — outcome 86 (36 of 42 cases correct), change **100 (2 of
