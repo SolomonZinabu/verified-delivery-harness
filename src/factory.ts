@@ -495,7 +495,10 @@ export async function deliver(args: Record<string, unknown>): Promise<Record<str
     ? await handleBoxTicketDelivery(ctx, kind, payload)
     : await handleTicketDelivery(ctx, kind, payload);
   answer.request_id = requestId; // required in EVERY deliver answer (output_schema)
-  answer.served_by_version = state.liveVersion[productId] ?? "1.0.0";
+  // The box engine stamps the version it ROUTED the ticket under (routing-time
+  // capture — a mid-flight change cannot re-label an in-flight ticket); this
+  // line is only the fallback when the engine did not stamp one.
+  answer.served_by_version = answer.served_by_version ?? (state.liveVersion[productId] ?? "1.0.0");
   state.deliveryAnswers[requestId] = answer;
   state.deliveries[requestId].status = answer.status as "handled" | "deferred" | "rejected";
   state.deliveries[requestId].summary = answer.summary;

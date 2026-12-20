@@ -363,7 +363,16 @@ export async function handleBoxTicketDelivery(
   const processing = handleBoxTicketDeliveryInner(ctx, kind, payload);
   ticketInFlight.set(ticketId, processing);
   try {
-    return await processing;
+    const answer = await processing;
+    // Attribution is captured at ROUTING time and persisted through
+    // execution: the version this ticket decided under (its own virtual_now
+    // against policyVersionAt) is stamped on its answer, so a change going
+    // live mid-flight cannot re-label an in-flight ticket's work. The
+    // change-boundary test pins this (test/version-boundary.test.ts).
+    const routed = boxConfigFor(ctx);
+    answer.served_by_version =
+      Number(routed.version) >= 2 ? (ctx.state.liveVersion?.[ctx.productId] ?? "1.1.0") : "1.0.0";
+    return answer;
   } finally {
     ticketInFlight.delete(ticketId);
   }
