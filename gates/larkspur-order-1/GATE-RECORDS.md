@@ -1,6 +1,6 @@
 # Gate records — larkspur-order-1 (box desk)
 
-Generated 2026-12-19T20:15:52.558Z by the EXAMINER (separate from the builder). Cases derive mechanically from each numeric rule's boundary in the mold; the reference oracle in run.mjs is the authority. Every case runs against every mutant.
+Generated 2026-12-19T22:58:32.876Z by the EXAMINER (separate from the builder). Cases derive mechanically from each numeric rule's boundary in the mold; the reference oracle in run.mjs is the authority. Every case runs against every mutant.
 
 ## Cases: 11 (6 money-moving, each run twice for determinism)
 

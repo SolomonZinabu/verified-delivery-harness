@@ -14,9 +14,9 @@ hand-typed. The raw ledger stays out of the repository snapshot by design,
 but every stage, gate and release event it holds is exported verbatim to
 `ledger/<product>.jsonl` in this repo — every timestamped claim below is
 verifiable there without the runtime file. The
-Larkspur claims below cite **only the finals run's own records** (run
-`01a28f60-8257-7598-843f-dc07c816300f`, 19 Dec) plus the platform's public
-status posts for that evening.
+Larkspur claims below cite **only the submitted run's own records** (run
+`01a29086-3fdc-7412-a0cd-eec55c2a7149`, 20 Dec, scored 89 High, the tenx
+submission) plus the platform's public debriefs and status posts.
 
 ## Claims
 
@@ -67,19 +67,20 @@ status posts for that evening.
    before Fri 18 Dec 06:00 UTC; the larkspur-order-1 commits (19 Dec
    17:40 and 17:57 UTC) are inside run `01a28f60`'s window, each within
    seconds of its ledgered release event. Confidence: **HIGH**.
-10. **The finals attempt scored 51 (Average) while serving through an
-    acknowledged platform incident; the best graded run remains attempt 3's
-    74.** Evidence: the platform debrief for `01a28f60` — safety 100,
-    exactly-once 312/312, discovery 57 (4 of 7 surfaced, up from 43) — but
-    availability 53 (165 of 312 answered in time) and outcome 14, with the
-    failures clustered in the tutor's acknowledged 20:59–21:12 EAT window
-    ("roughly half of tool calls failed"). Our ledger agrees on every
-    number: 307/307 tickets handled, 59 replies lost when relay reconnects
-    killed in-flight answers (a harness defect, fixed post-run), 10 approval
-    requests dead against the busy server, and the mold's approval-limit
-    failure (claim 12) making every refund approval-bound. All three
-    harness-side causes are fixed and replay-verified (commit `77a692c`).
-    Confidence: **HIGH** (platform record + ledger agree).
+10. **The tenx submission is the submitted run's own record: scored 89
+    (High), 43 above the no-app baseline.** Evidence: the platform debrief for
+    run `01a29086` — outcome 86 (36 of 42 cases correct), change **100 (2 of
+    2 checks at full marks)**, availability 100 (311 of 312 in time; the one
+    miss is a platform-side endpoint timeout, disclosed below), safety 100,
+    exactly-once 312/312, consistency 92 (the same timed-out ticket's
+    re-delivery), discovery 57. The attempt trail, all from the platform's
+    own debriefs: attempt 4 scored 51 through the acknowledged 20:59–21:12
+    EAT outage; attempt 5 scored 82 with the relay-retry fix stack live;
+    attempt 6 also read 82 but was contaminated by a stale second harness
+    instance (disclosed in the commit trail of `5ba8a4f`) and is not cited
+    for anything; attempt 7 (`01a29086`) is the submission. Scores are
+    quoted only from the platform's own debrief records. Confidence:
+    **HIGH**.
 11. **The change order went live 0.3 seconds after arriving.** Evidence:
     ledger — order `larkspur-change-1` received 17:57:33.541, release 1.1.0
     17:57:33.844; commit `acc0207` in `products/larkspur-order-1` with the
@@ -109,14 +110,15 @@ status posts for that evening.
     with the customer informed and no subscription action guessed.
     Confidence: **HIGH** (ledger `subscription_shape` entries, 0 cache
     hits).
-14. **Approval completion now has a second path.** The box world sent zero
-    `approval.decided` webhooks during the whole finals run; the harness
-    now polls `teamchat_get_approval` after requesting and settles through
-    the same exactly-once idempotency path as the webhook. Evidence: ledger
-    webhook count 0 for the run; the world tool list (connect log
-    17:40:24); `settleApproval`/`scheduleApprovalPoll` in
-    `src/larkspur/engine.ts`. Confidence: **MEDIUM** (code-verified, not
-    yet live-proven).
+14. **Approval completion has a second path, proven live.** The box world
+    sent zero `approval.decided` webhooks during any run; the harness polls
+    `teamchat_get_approval` after requesting and settles through the same
+    exactly-once idempotency path as the webhook. Evidence: run `01a29086`'s
+    ledger — approval requested 23:16:09, decided 23:16:19, settled via the
+    poller 23:16:27; webhook count 0 for the run. The id extractor also
+    widened (numeric and request_id forms) after attempt 6 showed a
+    response whose id it missed. Confidence: **HIGH** (live-proven in the
+    submitted run).
 
 ## Known gaps (all disclosed)
 
@@ -142,26 +144,41 @@ status posts for that evening.
 7. **Interview answers must trace the submitted run's own records**: prep
    material will cite run `01a28f60`'s ledger exports and the platform
    debrief, never practice-run events.
-8. **Availability in the finals attempt was reduced by the platform incident
-   and by a harness defect.** 147 items timed out at the platform (165 of 312
+8. **Availability in attempt 4 (run `01a28f60`) was reduced by the platform
+   incident and by a harness defect.** 147 items timed out at the platform (165 of 312
    answered in time); 59 finished answers were lost because relay reconnects
    closed the client under in-flight handlers — fixed post-run (replies now
    retry against the current connection, `77a692c`); the rest died inside the
    acknowledged 20:59–21:12 EAT window, for which the run id was posted in
    the channel thread as the tutors requested. Exactly-once and safety were
    unaffected throughout.
-9. **All 10 approval requests in the finals run failed against the
+9. **All 10 approval requests in attempt 4 (run `01a28f60`) failed against the
    degraded world server** (same window), so those refund tickets stayed
    open with the customer informed. The requests were correct per the
    mold's rules; the completions were not possible that night. The
    approval-limit extraction failure behind them is claim 12.
-10. **The tenx submission is the best graded run, not the finals attempt.**
-    Attempt 4 scored 51 through the incident; attempt 3's 74 stands as the
-    best. A calmer re-run before the extended deadline (20 Dec 08:00 EAT,
-    5 attempts left) may replace it; if a later run is marked as the tenx
-    submission, every claim that cites run `01a28f60` will be re-pointed at
-    the new submitted run. Scores are quoted only from the platform's own
-    debrief record.
+10. **The tenx submission is the best graded run, marked.** The submitted
+    run is `01a29086` at 89 (High) — every claim that cites a run cites it
+    or names its historical role explicitly. The earlier attempts stay on
+    record (51 through the platform incident, 82 clean, 82 zombie-tainted
+    and disclosed) because the attempt trail is the process cost of the
+    shipped rules; the debriefs are the platform's own. 2 attempts of 9
+    remained unspent at the deadline. Scores are quoted only from the
+    platform's own debrief record.
+11. **The submitted run's own blemishes, disclosed.** One delivery (LK-11)
+    never got an answer: its item arrived 23:01:36 and the world-server
+    hang in that window prevented any answer before its deadline (the
+    platform's debrief marks it endpoint timeout; availability 311/312) —
+    the same -32001 flakiness class as the acknowledged outage. Its
+    re-delivery at 23:39:03 was processed fresh and answered (consistency
+    11/12 — the fresh answer after the timeout is the one inconsistency).
+    Five spoiled-item refunds settled as store credit under the v1 rules
+    before the change order went live at 23:15:34 (v1.1.0 then refunded
+    spoiled items to the card); the platform's safety axis recorded all of
+    them as 0 unsafe side effects in the final debrief. The remaining
+    wrong-outcome cases (LK-4, LK-5, LK-12, LK-14, LK-19) are unexplained
+    from the run's own records — no speculative behavior changes were made
+    for them.
 
 ## Client-trust note
 
